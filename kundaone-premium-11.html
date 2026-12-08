@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#075b35">
+<meta name="description" content="KundaOne — ಕುಂದಾಪುರದ ಸ್ಥಳೀಯ ಡೆಲಿವರಿ, ತಾಜಾ ಮೀನು, ಚಿಕನ್, ದಿನಸಿ ಮತ್ತು ಅಗತ್ಯ ಸೇವೆಗಳು ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ.">
+<title>KundaOne | Your Neighbourhood, Everything Delivered</title>
+<style>
+:root{--green:#08783f;--deep:#064b2b;--dark:#092b1c;--orange:#f36b21;--yellow:#ffc928;--ink:#17251d;--muted:#63736a;--bg:#f6faf7;--line:#e3ece6;--white:#fff;--shadow:0 14px 38px rgba(7,54,30,.10)}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:85px}body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden}button,input,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.wrap{width:min(1160px,calc(100% - 36px));margin:auto}
+header{position:sticky;top:0;z-index:100;background:rgba(5,65,35,.97);backdrop-filter:blur(14px);color:#fff;box-shadow:0 5px 22px #062c1d25}.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:10px;min-width:0}.brand-mark{width:47px;height:47px;border-radius:15px;background:#fff;color:var(--green);display:grid;place-items:center;font-size:27px;box-shadow:0 6px 15px #001b0c35}.brand-name{font-size:1.55rem;line-height:1;font-weight:950;letter-spacing:-1px}.brand-name span{color:var(--yellow)}.brand small{display:block;color:#d7eee0;font-size:.68rem;letter-spacing:.3px;margin-top:4px}.navlinks{display:flex;align-items:center;gap:22px;font-size:.87rem;font-weight:750}.navlinks a{color:#e8f5ed}.navlinks a:hover{color:var(--yellow)}.navright{display:flex;gap:8px;align-items:center}.menu-toggle{display:none;background:transparent;border:1px solid #ffffff55;color:#fff;border-radius:10px;padding:8px 11px;font-size:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:850;font-size:.9rem;cursor:pointer;transition:.2s;white-space:nowrap}.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}.btn-green{background:var(--green);color:#fff;box-shadow:0 7px 16px #08783f2a}.btn-orange{background:var(--orange);color:#fff;box-shadow:0 7px 16px #f36b212a}.btn-yellow{background:var(--yellow);color:#19321f}.btn-outline{border:1px solid #ffffff75;color:#fff;background:#ffffff12}.btn-dark{background:#10251a;color:#fff}.btn-small{padding:8px 12px;font-size:.8rem}
+.hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#f4fff6 0%,#e8f7eb 55%,#d8f0df 100%);padding:62px 0 56px}.hero:before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:#bde8c8;right:-150px;top:-250px;opacity:.48}.hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:35px}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:30px;background:#e0f4e6;color:var(--deep);font-size:.77rem;font-weight:850;margin-bottom:18px}.live-dot{width:8px;height:8px;background:#20a45a;border-radius:50%;box-shadow:0 0 0 5px #20a45a20}.hero h1{font-size:clamp(2.2rem,5vw,4.25rem);line-height:1.08;letter-spacing:-2px;color:#103c25;font-weight:950;max-width:680px}.hero h1 span{color:var(--orange)}.hero-kannada{font-size:clamp(1.15rem,2.5vw,1.55rem);font-weight:850;color:#145a34;margin:16px 0 10px}.hero-copy{font-size:1rem;color:#506459;max-width:620px;margin-bottom:23px}.hero-actions{display:flex;gap:11px;flex-wrap:wrap}.hero-note{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;color:#496354;font-size:.78rem;font-weight:750}.hero-note span{display:flex;align-items:center;gap:6px}.hero-art{position:relative;min-height:390px;border-radius:30px;background:linear-gradient(145deg,#0b6a39,#063b27);overflow:hidden;box-shadow:0 24px 55px #0b4b2a30;display:flex;align-items:center;justify-content:center;padding:25px}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #ffffff25;border-radius:50%;width:360px;height:360px}.hero-art:after{width:470px;height:470px}.phone{position:relative;z-index:2;width:205px;height:340px;border:8px solid #13241a;border-radius:31px;background:#fff;box-shadow:0 22px 35px #001b0c60;transform:rotate(-7deg);padding:18px 12px;color:#153a24}.phone-top{height:8px;width:55px;background:#1b2c21;border-radius:9px;margin:-9px auto 22px}.phone-logo{font-size:2rem;text-align:center;margin-bottom:3px}.phone h3{text-align:center;font-size:1.15rem;font-weight:950}.phone p{text-align:center;font-size:.68rem;color:#66776b;margin:3px 0 18px}.phone-tile{background:#edf8ef;border-radius:11px;padding:9px;margin:7px 0;font-size:.72rem;font-weight:800}.phone-order{display:block;background:var(--green);color:#fff;text-align:center;border-radius:9px;padding:9px;margin-top:13px;font-weight:850;font-size:.78rem}.art-badge{position:absolute;z-index:3;background:#fff;border-radius:14px;padding:11px 14px;box-shadow:var(--shadow);font-size:.8rem;font-weight:850;color:#18462b}.art-badge.one{left:18px;top:50px}.art-badge.two{right:16px;bottom:47px}.art-badge strong{display:block;color:var(--orange);font-size:1.1rem}
+.section{padding:62px 0}.section-head{text-align:center;max-width:720px;margin:0 auto 30px}.kicker{display:inline-block;color:var(--green);background:#e6f5e9;border:1px solid #c9e9d0;border-radius:30px;padding:5px 12px;font-size:.72rem;font-weight:900;letter-spacing:.5px;margin-bottom:9px}.section-head h2{font-size:clamp(1.55rem,3vw,2.35rem);line-height:1.2;color:#143b25;font-weight:950}.section-head p{color:var(--muted);font-size:.92rem;margin-top:9px}
+.services{display:grid;grid-template-columns:repeat(5,1fr);gap:13px}.service{background:#fff;border:1px solid var(--line);border-radius:19px;padding:20px 12px;text-align:center;box-shadow:0 6px 20px #0b4b2a08;transition:.2s}.service:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#b6dfc2}.service-icon{width:60px;height:60px;border-radius:18px;background:#e9f7ed;display:grid;place-items:center;font-size:31px;margin:0 auto 11px}.service h3{font-size:.91rem;color:#183c27;font-weight:900}.service p{font-size:.74rem;color:var(--muted);margin-top:4px}
+.story-section{background:#083e27;color:#fff;padding:48px 0}.story-card{background:linear-gradient(120deg,#0d5b36,#082c1d);border:1px solid #ffffff22;border-radius:24px;padding:27px;box-shadow:0 18px 38px #001c1030}.story-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.story-label{color:#a8edbd;font-weight:850;font-size:.78rem}.story-controls{display:flex;gap:7px}.story-controls button{background:#ffffff18;color:#fff;border:1px solid #ffffff30;border-radius:9px;padding:7px 11px;cursor:pointer}.story-card h2{font-size:1.5rem;margin:18px 0 8px}.story-card p{color:#d5e9dc;max-width:900px}.story-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.story-pills span{border:1px solid #ffffff2c;background:#ffffff12;color:#ffe69a;border-radius:30px;padding:6px 11px;font-size:.78rem;font-weight:750}.story-progress{display:flex;gap:6px;margin-top:22px}.story-progress i{height:4px;flex:1;background:#ffffff2c;border-radius:5px}.story-progress i.active{background:#5ee28c}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#fff;border:1px solid var(--line);border-radius:21px;padding:24px;box-shadow:0 8px 25px #0b4b2a08}.panel h2{font-size:1.3rem;color:#143b25;font-weight:950}.panel>p{font-size:.86rem;color:var(--muted);margin-top:5px}.track-row{display:flex;gap:9px;margin-top:17px}.track-row input,.field input,.field select{width:100%;padding:12px 13px;border:1px solid #d7e4db;border-radius:11px;background:#fbfdfb;outline:none;color:var(--ink);font-size:.9rem}.track-row input:focus,.field input:focus,.field select:focus{border-color:#42a76a;box-shadow:0 0 0 3px #42a76a18}.track-result{display:none;margin-top:13px;padding:13px;border-radius:12px;background:#f1f8f3;border:1px solid #d5eadb;font-size:.86rem}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:24px}.why-item{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px}.why-item b{display:block;color:#145332;font-size:.91rem;margin-bottom:5px}.why-item span{font-size:.8rem;color:var(--muted)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:23px}.step{background:#fff;border:1px solid var(--line);border-radius:17px;padding:19px;text-align:center}.step-num{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e5f5e9;color:var(--green);font-weight:950;margin:0 auto 10px}.step h3{font-size:.95rem;color:#163d27}.step p{font-size:.8rem;color:var(--muted);margin-top:4px}
+.join-band{background:linear-gradient(110deg,#075b34,#0c793f);border-radius:24px;padding:30px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:var(--shadow)}.join-band h2{font-size:1.6rem;font-weight:950}.join-band p{color:#d6eee0;font-size:.9rem;margin-top:5px}.join-actions{display:flex;gap:9px;flex-wrap:wrap}
+footer{background:#082719;color:#d7e7dc;padding:42px 0 18px;margin-top:55px}.footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:25px}.footer-grid h3,.footer-grid h4{color:#fff;margin-bottom:11px}.footer-grid p,.footer-grid a{font-size:.82rem;color:#b9cfc0}.footer-grid a{display:block;margin:7px 0}.footer-grid a:hover{color:var(--yellow)}.footer-bottom{border-top:1px solid #ffffff20;margin-top:28px;padding-top:16px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:.75rem;color:#9fb9a8}
+.modal{display:none;position:fixed;inset:0;z-index:300;background:#061c12b8;backdrop-filter:blur(5px);padding:15px;align-items:center;justify-content:center}.modal.open{display:flex}.sheet{width:min(540px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:20px;padding:22px;box-shadow:0 25px 70px #00190d55}.sheet-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}.sheet-head h2{font-size:1.15rem;color:#123d25}.close{border:0;background:#fee2e2;color:#b91c1c;border-radius:9px;padding:6px 10px;cursor:pointer;font-weight:900}.field{margin-top:11px}.field label{display:block;font-size:.78rem;font-weight:850;color:#245d3a;margin-bottom:5px}.hint{font-size:.76rem;color:#52705d;background:#eff9f1;border:1px solid #d5ebda;padding:10px;border-radius:10px;margin-top:12px}.form-submit{width:100%;margin-top:15px}.after-box{display:none;margin-top:12px;background:#effaf1;border:1px solid #b9e2c3;border-radius:12px;padding:12px;text-align:center;font-size:.84rem;color:#15552d}.toast{display:none;position:fixed;z-index:500;top:88px;left:50%;transform:translateX(-50%);background:#10271a;color:#fff;border-radius:30px;padding:10px 17px;font-size:.82rem;font-weight:800;box-shadow:var(--shadow);max-width:90%;text-align:center}
+@media(max-width:900px){.navlinks{gap:12px}.services{grid-template-columns:repeat(3,1fr)}.why-grid{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.nav{min-height:68px}.menu-toggle{display:block}.navlinks{display:none;position:absolute;left:0;right:0;top:68px;background:#064b2b;padding:15px 20px 20px;flex-direction:column;align-items:stretch;gap:0}.navlinks.open{display:flex}.navlinks a{padding:11px;border-bottom:1px solid #ffffff1c}.navright .btn{padding:9px 11px;font-size:.78rem}.hero{padding:42px 0}.hero-grid{grid-template-columns:1fr}.hero-art{min-height:310px}.phone{transform:rotate(-4deg) scale(.88)}.art-badge.one{top:25px}.art-badge.two{bottom:25px}.section{padding:45px 0}.two-col{grid-template-columns:1fr}.join-band{align-items:flex-start;flex-direction:column}.steps{grid-template-columns:1fr}.track-row{flex-direction:column}.track-row .btn{width:100%}}
+@media(max-width:460px){.wrap{width:min(100% - 26px,1160px)}.brand-name{font-size:1.3rem}.brand-mark{width:40px;height:40px}.brand small{font-size:.59rem}.navright .btn{font-size:.72rem;padding:8px}.hero h1{letter-spacing:-1.2px}.hero-actions .btn{width:100%}.services{grid-template-columns:repeat(2,1fr);gap:9px}.service{padding:15px 8px}.service-icon{width:53px;height:53px;font-size:27px}.why-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:18px}.story-card{padding:19px}.story-card h2{font-size:1.2rem}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status"></div>
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="#home" aria-label="KundaOne home"><div class="brand-mark">🛒</div><div><div class="brand-name">Kunda<span>One</span></div><small id="headerTagline">Local Delivery • Local Care</small></div></a>
+  <nav class="navlinks" id="navlinks"><a href="#home">Home</a><a href="#services">Services</a><a href="#how">How It Works</a><a href="#story">Kundapura</a><a href="#contact">Contact</a></nav>
+  <div class="navright"><button class="btn btn-yellow btn-small" onclick="openJoinModal()">Join Us</button><button class="menu-toggle" onclick="toggleMenu()" aria-label="Open menu">☰</button></div>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="home"><div class="wrap hero-grid">
+ <div>
+  <div class="eyebrow"><i class="live-dot"></i> MADE FOR KUNDAPURA • LOCAL FIRST</div>
+  <h1>Your Neighbourhood,<br><span>Everything Delivered.</span></h1>
+  <div class="hero-kannada">ನಿಮ್ಮ ಊರಿನ ಎಲ್ಲಾ ಅಗತ್ಯಗಳಿಗೆ ಒಂದೇ ವೇದಿಕೆ!</div>
+  <p class="hero-copy">ತಾಜಾ ಮೀನು, ಚಿಕನ್, ದಿನಸಿ, ಹಣ್ಣುಗಳು, ಡೈರಿ ಉತ್ಪನ್ನಗಳು ಮತ್ತು ಮನೆ-ತೋಟದ ಅಗತ್ಯ ಸೇವೆಗಳು — ನಿಮ್ಮ ಮನೆಯ ಬಾಗಿಲಿಗೆ ತಲುಪಿಸುವ ಸ್ಥಳೀಯ ವೇದಿಕೆ.</p>
+  <div class="hero-actions"><a class="btn btn-green" href="https://user.kundaone.com/" target="_blank" rel="noopener">🛍️ Order Now <span>→</span></a><button class="btn btn-orange" onclick="openJoinModal()">🤝 Become a Partner</button><button class="btn btn-outline" style="background:#ffffff;color:#145332;border-color:#c8dfcf" onclick="document.getElementById('track-order').scrollIntoView()">Track Order</button></div>
+  <div class="hero-note"><span>✓ Local shops & services</span><span>✓ Easy ordering</span><span>✓ Local support</span></div>
+ </div>
+ <div class="hero-art" aria-label="KundaOne app preview">
+  <div class="art-badge one">📍 LOCAL FIRST<strong>Kundapura & nearby</strong></div>
+  <div class="phone"><div class="phone-top"></div><div class="phone-logo">🛒</div><h3>KundaOne</h3><p>Everything you need, in one app</p><div class="phone-tile">🐟 Fresh Fish & Seafood</div><div class="phone-tile">🛒 Grocery & Daily Needs</div><div class="phone-tile">🍗 Chicken & Meat</div><span class="phone-order">ORDER NOW →</span></div>
+  <div class="art-badge two">🏡 FROM LOCAL SHOPS<strong>To your doorstep</strong></div>
+ </div>
+</div></section>
+
+<section class="section" id="services"><div class="wrap">
+ <div class="section-head"><span class="kicker">OUR SERVICES</span><h2>Everything your home needs</h2><p>ದೈನಂದಿನ ಅಗತ್ಯಗಳಿಂದ ಹಿಡಿದು ಸ್ಥಳೀಯ ಮನೆ ಮತ್ತು ತೋಟದ ಸೇವೆಗಳವರೆಗೆ — ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ.</p></div>
+ <div class="services">
+  <article class="service"><div class="service-icon">🐟</div><h3>Fresh Fish</h3><p>ತಾಜಾ ಮೀನು & ಸಮುದ್ರಾಹಾರ</p></article>
+  <article class="service"><div class="service-icon">🍗</div><h3>Chicken & Meat</h3><p>ಚಿಕನ್ ಮತ್ತು ಮಾಂಸಾಹಾರ</p></article>
+  <article class="service"><div class="service-icon">🛒</div><h3>Grocery</h3><p>ದಿನಸಿ ಮತ್ತು ದಿನನಿತ್ಯದ ವಸ್ತುಗಳು</p></article>
+  <article class="service"><div class="service-icon">🍎</div><h3>Fruits & Vegetables</h3><p>ಹಣ್ಣುಗಳು ಮತ್ತು ತರಕಾರಿಗಳು</p></article>
+  <article class="service"><div class="service-icon">🥛</div><h3>Dairy Products</h3><p>ಹಾಲು ಮತ್ತು ಡೈರಿ ಉತ್ಪನ್ನಗಳು</p></article>
+  <article class="service"><div class="service-icon">🔧</div><h3>Electrician</h3><p>ಎಲೆಕ್ಟ್ರಿಕಲ್ ಸೇವೆಗಳು</p></article>
+  <article class="service"><div class="service-icon">🚿</div><h3>Plumbing</h3><p>ಪ್ಲಂಬಿಂಗ್ ಮತ್ತು ರಿಪೇರಿ</p></article>
+  <article class="service"><div class="service-icon">🌴</div><h3>Coconut Climbing</h3><p>ತೆಂಗಿನ ಮರ ಹತ್ತುವ ಸೇವೆ</p></article>
+  <article class="service"><div class="service-icon">🌱</div><h3>Grass Cutting</h3><p>ಹುಲ್ಲು ಕತ್ತರಿಸುವ ಸೇವೆ</p></article>
+  <article class="service"><div class="service-icon">💊</div><h3>Medicine & More</h3><p>ಔಷಧಿ ಮತ್ತು ಇತರೆ ಅಗತ್ಯಗಳು</p></article>
+ </div>
+</div></section>
+
+<section class="story-section" id="story"><div class="wrap"><div class="story-card">
+ <div class="story-top"><span class="story-label" id="storyBadge">KUNDAPURA • OUR HOME</span><div class="story-controls"><button onclick="prevStory()">← Prev</button><button onclick="nextStory()">Next →</button></div></div>
+ <h2 id="storyTitle">ಕುಂದಾಪುರದ ನೆಲ, ಸಂಸ್ಕೃತಿ ಮತ್ತು ಜನರಿಗಾಗಿ</h2><p id="storyBody">ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳು, ಸೇವಾ ಪೂರೈಕೆದಾರರು ಮತ್ತು ಗ್ರಾಹಕರನ್ನು ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ ಸಂಪರ್ಕಿಸುವುದು KundaOne ಆಶಯ.</p><div class="story-pills" id="storyPlaces"></div><div class="story-progress" id="storyProgress"></div>
+</div></div></section>
+
+<section class="section" id="track-order"><div class="wrap two-col">
+ <div class="panel"><span class="kicker">ORDER STATUS</span><h2>Track your order</h2><p>ನಿಮ್ಮ ಆರ್ಡರ್‌ನಲ್ಲಿ ದೊರೆತ Order Number ನಮೂದಿಸಿ. (ಉದಾ: KO1024)</p>
+  <div class="track-row"><input id="orderNoInput" type="text" placeholder="Enter Order No" autocomplete="off"><button class="btn btn-dark" onclick="trackByOrderNo()">Track</button></div><div class="track-result" id="orderTrackResult"></div>
+ </div>
+ <div class="panel"><span class="kicker">WHY KUNDAONE?</span><h2>Local convenience. One platform.</h2><p>ಕುಂದಾಪುರದ ಸ್ಥಳೀಯ ವ್ಯಾಪಾರ ಮತ್ತು ಸೇವೆಗಳಿಗೆ ಡಿಜಿಟಲ್ ಸಂಪರ್ಕ ಕಲ್ಪಿಸುವುದು ನಮ್ಮ ಉದ್ದೇಶ.</p>
+  <div class="why-grid" style="grid-template-columns:1fr 1fr;margin-top:15px"><div class="why-item"><b>📍 Local network</b><span>ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳು ಮತ್ತು ಸೇವಾ ಪಾಲುದಾರರು.</span></div><div class="why-item"><b>🛵 Doorstep delivery</b><span>ಲಭ್ಯವಿರುವ ಪ್ರದೇಶಗಳಲ್ಲಿ ಮನೆಬಾಗಿಲಿಗೆ ವಿತರಣೆ.</span></div></div>
+ </div>
+</div></section>
+
+<section class="section" id="how" style="padding-top:0"><div class="wrap">
+ <div class="section-head"><span class="kicker">SIMPLE & EASY</span><h2>How KundaOne works</h2><p>ಮೂರು ಸರಳ ಹಂತಗಳಲ್ಲಿ ನಿಮ್ಮ ಅಗತ್ಯಗಳನ್ನು ಪೂರೈಸಿಕೊಳ್ಳಿ.</p></div>
+ <div class="steps"><div class="step"><div class="step-num">1</div><h3>Choose what you need</h3><p>ಆ್ಯಪ್‌ನಲ್ಲಿ ಉತ್ಪನ್ನ ಅಥವಾ ಸ್ಥಳೀಯ ಸೇವೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ.</p></div><div class="step"><div class="step-num">2</div><h3>Local partner confirms</h3><p>ಸಂಬಂಧಿತ ಅಂಗಡಿ ಅಥವಾ ಸೇವಾ ಪಾಲುದಾರರು ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು ಸ್ವೀಕರಿಸುತ್ತಾರೆ.</p></div><div class="step"><div class="step-num">3</div><h3>Receive at your doorstep</h3><p>ಆರ್ಡರ್ ಅಥವಾ ಸೇವೆ ನಿಮ್ಮ ಮನೆಗೆ ತಲುಪುತ್ತದೆ.</p></div></div>
+</div></section>
+
+<section class="section" style="padding-top:0"><div class="wrap"><div class="join-band"><div><span class="kicker" style="background:#ffffff20;color:#e4ffe9;border-color:#ffffff30">GROW WITH US</span><h2>Join the KundaOne community</h2><p>ಅಂಗಡಿ ಮಾಲೀಕರೇ ಮತ್ತು ಡೆಲಿವರಿ ಪಾಲುದಾರರೇ — ನಮ್ಮೊಂದಿಗೆ ಕೈಜೋಡಿಸಿ.</p></div><div class="join-actions"><button class="btn btn-yellow" onclick="openJoinModal()">Register as Partner →</button><button class="btn btn-outline" onclick="openModal('adModal')">📢 Advertise With Us</button></div></div></div></section>
+</main>
+
+<footer id="contact"><div class="wrap">
+ <div class="footer-grid">
+  <div><div class="brand" style="margin-bottom:13px"><div class="brand-mark">🛒</div><div><div class="brand-name" style="color:#fff">Kunda<span>One</span></div><small>Local Delivery • Local Care</small></div></div><p>ಕುಂದಾಪುರ ಮತ್ತು ಸುತ್ತಮುತ್ತಲಿನ ಜನರ ದೈನಂದಿನ ಅಗತ್ಯಗಳು, ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳು ಮತ್ತು ಸೇವೆಗಳನ್ನು ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ ಸಂಪರ್ಕಿಸುವ ಪ್ರಯತ್ನ.</p></div>
+  <div><h4>Explore</h4><a href="#home">Home</a><a href="#services">Our Services</a><a href="#how">How It Works</a><a href="#story">Kundapura</a></div>
+  <div><h4>Partner with us</h4><a href="#" onclick="openJoinModal();return false">Shop Owner Registration</a><a href="#" onclick="openJoinModal('delivery_boy');return false">Delivery Partner</a><a href="#" onclick="openModal('adModal');return false">Advertise With Us</a><a href="https://user.kundaone.com/" target="_blank" rel="noopener">Customer App</a></div>
+  <div><h4>Contact & Support</h4><p>📍 Kundapura, Udupi District, Karnataka</p><a href="tel:+919108151310">☎ +91 9108151310</a><a href="https://wa.me/919108151310" target="_blank" rel="noopener">WhatsApp Support</a><a href="mailto:support@kundaone.com">✉ support@kundaone.com</a><a href="#" onclick="openInfo('privacy');return false">Privacy Policy</a><a href="#" onclick="openInfo('terms');return false">Terms & Conditions</a></div>
+ </div>
+ <div class="footer-bottom"><span>© 2026 KundaOne. All rights reserved.</span><span>Local for Local • Together for Kundapura</span></div>
+</div></footer>
+
+<!-- Join form -->
+<div class="modal" id="joinModal"><div class="sheet"><div class="sheet-head"><h2>🤝 Join KundaOne</h2><button class="close" onclick="closeModal('joinModal')">✕</button></div>
+ <div class="field"><label>Join as *</label><select id="joinRole" onchange="toggleRole()"><option value="shop_owner">Shop Owner / Service Provider</option><option value="delivery_boy">Delivery Partner</option></select></div>
+ <div class="field"><label>Service Zone *</label><select id="joinZone"><option>Bagvadi - Hemmadi - Noojadi - Haklady</option><option>Kundapura - Koteshwara - Tekkatte</option><option>Other / Nearby Area</option></select></div>
+ <div class="field"><label>Town / Area *</label><input id="joinTown" placeholder="ನಿಮ್ಮ ಊರು / ಪ್ರದೇಶ"></div>
+ <div class="field"><label>Full Name *</label><input id="joinName" placeholder="ಪೂರ್ಣ ಹೆಸರು"></div>
+ <div class="field"><label>Mobile Number *</label><input id="joinPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number"></div>
+ <div id="ownerFields"><div class="field"><label>Shop / Business Name *</label><input id="joinShop" placeholder="ಅಂಗಡಿ / ಸಂಸ್ಥೆಯ ಹೆಸರು"></div><div class="field"><label>Category / Service *</label><input id="joinService" placeholder="Fish, Grocery, Electrician..."></div><div class="field"><label>Shop Address / Landmark *</label><input id="joinAddress" placeholder="ವಿಳಾಸ / ಹತ್ತಿರದ ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್"></div></div>
+ <div id="riderFields" style="display:none"><div class="field"><label>Vehicle Details *</label><input id="joinVehicle" placeholder="Bike / Scooter details"></div><div class="field"><label>Driving Licence / Vehicle Number *</label><input id="joinLicence" placeholder="DL / Vehicle number"></div></div>
+ <div class="hint" id="docHint">ಅರ್ಜಿ ಕಳುಹಿಸಿದ ನಂತರ ಗುರುತು ಚೀಟಿ ಮತ್ತು ಅಂಗಡಿ ಫೋಟೋವನ್ನು WhatsApp ಮೂಲಕ ಕಳುಹಿಸಿ.</div>
+ <button class="btn btn-green form-submit" onclick="submitJoin()">Submit & Continue to WhatsApp →</button><div class="after-box" id="joinAfter"></div>
+</div></div>
+
+<!-- Advertisement form -->
+<div class="modal" id="adModal"><div class="sheet"><div class="sheet-head"><h2>📢 Advertise With KundaOne</h2><button class="close" onclick="closeModal('adModal')">✕</button></div>
+ <div class="field"><label>Your Name / Referral Contact *</label><input id="adRef" placeholder="ಹೆಸರು / ಸಂಪರ್ಕ ವಿವರ"></div>
+ <div class="field"><label>Business / Shop Name *</label><input id="adBiz" placeholder="ಅಂಗಡಿ / ಸಂಸ್ಥೆಯ ಹೆಸರು"></div>
+ <div class="field"><label>Advertisement Details</label><input id="adOffer" placeholder="Image / Video / Offer details"></div>
+ <div class="field"><label>Contact Mobile Number *</label><input id="adPhone" type="tel" maxlength="10" inputmode="numeric" placeholder="10 digit mobile number"></div>
+ <button class="btn btn-orange form-submit" onclick="submitAd()">Send Enquiry on WhatsApp →</button>
+</div></div>
+
+<!-- Information modal -->
+<div class="modal" id="infoModal"><div class="sheet"><div class="sheet-head"><h2 id="infoTitle">Information</h2><button class="close" onclick="closeModal('infoModal')">✕</button></div><div id="infoBody" style="font-size:.88rem;color:#52665a;line-height:1.8"></div></div></div>
+
+<script>
+"use strict";
+const ADMIN_WHATSAPP_NUMBER="919108151310";
+const ORDERS_KEY="kundaone_orders_v1";
+const JOIN_REQ_KEY="kundaone_join_requests_v1";
+const AD_INQ_KEY="kundaone_ad_inquiries_v1";
+const stories=[
+ {badge:"01 / 04 • OUR HERITAGE",title:"ಕುಂದಾಪುರ — ನಮ್ಮ ನೆಲ, ನಮ್ಮ ಹೆಮ್ಮೆ",body:"ದೇವಸ್ಥಾನಗಳು, ಹಬ್ಬಗಳು, ಸಂಪ್ರದಾಯಗಳು ಮತ್ತು ಆತ್ಮೀಯ ಜನರಿಂದ ಸಮೃದ್ಧವಾದ ಕುಂದಾಪುರ ನಮ್ಮ ಮನೆ. ಈ ನೆಲದ ಜನರ ದೈನಂದಿನ ಅಗತ್ಯಗಳಿಗೆ ಸ್ಥಳೀಯವಾಗಿ ನೆರವಾಗುವುದು KundaOne ಆಶಯ.",places:["🛕 ಕುಂದೇಶ್ವರ","🔱 ಕೋಟೇಶ್ವರ","🙏 ಆನೆಗುಡ್ಡೆ","🌺 ಸ್ಥಳೀಯ ಸಂಸ್ಕೃತಿ"]},
+ {badge:"02 / 04 • RIVERS & COAST",title:"ನದಿ, ಕಡಲು ಮತ್ತು ತಾಜಾತನದ ಊರು",body:"ಪಂಚಗಂಗಾವಳಿ ನದಿ, ಕೋಡಿ ಮತ್ತು ಮರವಂತೆ ಕಡಲ ತೀರಗಳ ಸೊಬಗಿನ ನಡುವೆ ಬೆಳೆದ ನಮ್ಮ ಭಾಗದಲ್ಲಿ ತಾಜಾ ಮೀನು ಮತ್ತು ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಕ್ಕೆ ವಿಶೇಷ ಸ್ಥಾನವಿದೆ.",places:["🌊 ಪಂಚಗಂಗಾವಳಿ","🐟 ತಾಜಾ ಮೀನು","🌅 ಕೋಡಿ","🏖️ ಮರವಂತೆ"]},
+ {badge:"03 / 04 • OUR LOCAL AREAS",title:"ಪೇಟೆಯಿಂದ ಹಳ್ಳಿಯವರೆಗೆ — ಎಲ್ಲರಿಗೂ ಸಂಪರ್ಕ",body:"ಕುಂದಾಪುರ ಮತ್ತು ಸುತ್ತಮುತ್ತಲಿನ ಪ್ರದೇಶಗಳ ಅಂಗಡಿಗಳು, ಗ್ರಾಹಕರು ಹಾಗೂ ಸ್ಥಳೀಯ ಸೇವಾ ಪೂರೈಕೆದಾರರನ್ನು ಡಿಜಿಟಲ್ ವೇದಿಕೆಯಲ್ಲಿ ಸಂಪರ್ಕಿಸುವುದು ನಮ್ಮ ಗುರಿ.",places:["🌴 ಬಗ್ವಾಡಿ","🏡 ಹೆಮ್ಮಾಡಿ","🌿 ಹಕ್ಲಾಡಿ","🛣️ ಕೋಟೇಶ್ವರ & ತೆಕ್ಕಟ್ಟೆ"]},
+ {badge:"04 / 04 • LOCAL FOR LOCAL",title:"ಸ್ಥಳೀಯ ವ್ಯಾಪಾರಕ್ಕೆ ಡಿಜಿಟಲ್ ಬೆಂಬಲ",body:"ನಿಮ್ಮ ಮನೆಯ ಅಗತ್ಯಕ್ಕೆ ಸ್ಥಳೀಯ ಅಂಗಡಿ, ನಿಮ್ಮ ಕೆಲಸಕ್ಕೆ ಸ್ಥಳೀಯ ಸೇವೆ, ಮತ್ತು ಸ್ಥಳೀಯ ಉದ್ಯಮಿಗಳಿಗೆ ಹೊಸ ಗ್ರಾಹಕರ ಸಂಪರ್ಕ — ಇದೇ KundaOne ನ ಉದ್ದೇಶ.",places:["🛒 Local Shops","🛵 Delivery Partners","🤝 Local Services","📢 Local Business"]}
+];
+let storyIndex=0,storyTimer;
+function $(id){return document.getElementById(id)}
+function toast(message){const el=$("toast");el.textContent=message;el.style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display="none",2800)}
+function openModal(id){$(id).classList.add("open");document.body.style.overflow="hidden"}
+function closeModal(id){$(id).classList.remove("open");document.body.style.overflow=""}
+function toggleMenu(){$("navlinks").classList.toggle("open")}
+document.querySelectorAll(".navlinks a").forEach(a=>a.addEventListener("click",()=>$("navlinks").classList.remove("open")));
+document.querySelectorAll(".modal").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)closeModal(m.id)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".modal.open").forEach(m=>closeModal(m.id))});
+function openJoinModal(role){toggleRole();if(role)$("joinRole").value=role;toggleRole();$("joinAfter").style.display="none";openModal("joinModal")}
+function toggleRole(){const rider=$("joinRole").value==="delivery_boy";$("ownerFields").style.display=rider?"none":"block";$("riderFields").style.display=rider?"block":"none";$("docHint").textContent=rider?"ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ ನಂತರ ID, Driving Licence ಮತ್ತು Rider Photo ಅನ್ನು WhatsApp ಮೂಲಕ ಕಳುಹಿಸಿ.":"ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ ನಂತರ ಗುರುತು ಚೀಟಿ (ID) ಮತ್ತು ಅಂಗಡಿ ಫೋಟೋ / ವ್ಯವಹಾರ ವಿವರವನ್ನು WhatsApp ಮೂಲಕ ಕಳುಹಿಸಿ."}
+function validPhone(v){return /^[6-9][0-9]{9}$/.test(v)}
+function openWhatsApp(text){const url="https://wa.me/"+ADMIN_WHATSAPP_NUMBER+"?text="+encodeURIComponent(text);window.open(url,"_blank","noopener,noreferrer")}
+function safeSave(key,item){try{const arr=JSON.parse(localStorage.getItem(key)||"[]");arr.unshift(item);localStorage.setItem(key,JSON.stringify(arr.slice(0,500)))}catch(e){console.warn("Local save failed",e)}}
+function submitJoin(){
+ const role=$("joinRole").value,zone=$("joinZone").value,town=$("joinTown").value.trim(),name=$("joinName").value.trim(),phone=$("joinPhone").value.trim();
+ const shop=$("joinShop").value.trim(),service=$("joinService").value.trim(),address=$("joinAddress").value.trim(),vehicle=$("joinVehicle").value.trim(),licence=$("joinLicence").value.trim();
+ if(!town||!name||!validPhone(phone)){toast("ಊರು, ಹೆಸರು ಮತ್ತು ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.");return}
+ if(role==="shop_owner"&&(!shop||!service||!address)){toast("ಅಂಗಡಿ ಹೆಸರು, ವಿಭಾಗ ಮತ್ತು ವಿಳಾಸ ಭರ್ತಿ ಮಾಡಿ.");return}
+ if(role==="delivery_boy"&&(!vehicle||!licence)){toast("ವಾಹನ ಮತ್ತು DL / Vehicle ವಿವರ ಭರ್ತಿ ಮಾಡಿ.");return}
+ const id="KO-JOIN-"+Date.now().toString().slice(-7);
+ const data={id,createdAt:new Date().toISOString(),role,zone,town,name,phone,shop:role==="shop_owner"?shop:"",service:role==="shop_owner"?service:"",address:role==="shop_owner"?address:"",vehicle:role==="delivery_boy"?vehicle:"",licence:role==="delivery_boy"?licence:"",status:"WhatsApp enquiry"};
+ safeSave(JOIN_REQ_KEY,data);
+ const msg=role==="shop_owner"?`ನಮಸ್ಕಾರ, ನಾನು KundaOne Shop Owner / Service Partner ಆಗಿ ಸೇರಲು ಬಯಸುತ್ತೇನೆ.\nApplication ID: ${id}\nಹೆಸರು: ${name}\nಮೊಬೈಲ್: ${phone}\nZone: ${zone}\nಊರು: ${town}\nಅಂಗಡಿ: ${shop}\nವಿಭಾಗ: ${service}\nವಿಳಾಸ: ${address}\nನನ್ನ ID ಮತ್ತು ಅಂಗಡಿ ಫೋಟೋ ಕಳುಹಿಸುತ್ತೇನೆ.`:`ನಮಸ್ಕಾರ, ನಾನು KundaOne Delivery Partner ಆಗಿ ಸೇರಲು ಬಯಸುತ್ತೇನೆ.\nApplication ID: ${id}\nಹೆಸರು: ${name}\nಮೊಬೈಲ್: ${phone}\nZone: ${zone}\nಊರು: ${town}\nವಾಹನ: ${vehicle}\nDL / Vehicle No: ${licence}\nನನ್ನ ID, DL ಮತ್ತು ಫೋಟೋ ಕಳುಹಿಸುತ್ತೇನೆ.`;
+ $("joinAfter").innerHTML=`ಅರ್ಜಿ ವಿವರ ಸಿದ್ಧವಾಗಿದೆ. WhatsApp ತೆರೆಯದಿದ್ದರೆ <a href="https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener" style="color:#08783f;font-weight:900">ಇಲ್ಲಿ ಕ್ಲಿಕ್ ಮಾಡಿ</a>.`; $("joinAfter").style.display="block";toast("WhatsApp ನಲ್ಲಿ ಅರ್ಜಿ ಕಳುಹಿಸಿ.");openWhatsApp(msg)
+}
+function submitAd(){
+ const ref=$("adRef").value.trim(),biz=$("adBiz").value.trim(),offer=$("adOffer").value.trim(),phone=$("adPhone").value.trim();
+ if(!ref||!biz||!validPhone(phone)){toast("ಹೆಸರು, ಸಂಸ್ಥೆಯ ಹೆಸರು ಮತ್ತು ಸರಿಯಾದ 10 ಅಂಕಿಯ ನಂಬರ್ ನಮೂದಿಸಿ.");return}
+ const id="KO-AD-"+Date.now().toString().slice(-7),data={id,createdAt:new Date().toISOString(),ref,biz,offer,phone,status:"WhatsApp enquiry"};safeSave(AD_INQ_KEY,data);
+ const msg=`ನಮಸ್ಕಾರ, KundaOne ನಲ್ಲಿ ಜಾಹೀರಾತು ನೀಡಲು ಆಸಕ್ತಿ ಇದೆ.\nEnquiry ID: ${id}\nಹೆಸರು / Ref: ${ref}\nಸಂಸ್ಥೆ: ${biz}\nಜಾಹೀರಾತು ವಿವರ: ${offer||"-"}\nಸಂಪರ್ಕ: ${phone}`;
+ closeModal("adModal");toast("ಜಾಹೀರಾತು ವಿಚಾರಣೆ WhatsApp ಗೆ ಸಿದ್ಧವಾಗಿದೆ.");openWhatsApp(msg)
+}
+function trackByOrderNo(){
+ const query=$("orderNoInput").value.trim().toUpperCase(),box=$("orderTrackResult");if(!query){toast("ದಯವಿಟ್ಟು Order Number ನಮೂದಿಸಿ.");return}
+ let orders=[];try{orders=JSON.parse(localStorage.getItem(ORDERS_KEY)||"[]")}catch(e){}
+ const found=orders.find(o=>String(o.id||o.orderId||"").toUpperCase()===query);box.style.display="block";
+ if(!found){box.innerHTML=`<strong style="color:#b42318">ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ${escapeHTML(query)} ಎಂಬ Order ಕಂಡುಬಂದಿಲ್ಲ.</strong><br><span style="color:#63736a">ನಿಮ್ಮ ಆರ್ಡರ್‌ನ ಸ್ಥಿತಿಗಾಗಿ WhatsApp Support ಸಂಪರ್ಕಿಸಿ. ಈ Tracking ಸ್ಥಳೀಯವಾಗಿ ಉಳಿಸಿದ Order ಡೇಟಾವನ್ನು ಮಾತ್ರ ಓದುತ್ತದೆ.</span>`;return}
+ box.innerHTML=`<strong>Order #${escapeHTML(found.id||found.orderId)}</strong><br>Status: <b>${escapeHTML(found.status||"Pending")}</b><br>Customer: ${escapeHTML(found.name||"-")}<br>Total: ₹${Number(found.total||0).toFixed(2)}`;
+}
+function escapeHTML(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderStory(){const s=stories[storyIndex];$("storyBadge").textContent=s.badge;$("storyTitle").textContent=s.title;$("storyBody").textContent=s.body;$("storyPlaces").innerHTML=s.places.map(p=>`<span>${escapeHTML(p)}</span>`).join("");$("storyProgress").innerHTML=stories.map((_,i)=>`<i class="${i===storyIndex?"active":""}"></i>`).join("");clearTimeout(storyTimer);storyTimer=setTimeout(nextStory,6500)}
+function nextStory(){storyIndex=(storyIndex+1)%stories.length;renderStory()}
+function prevStory(){storyIndex=(storyIndex-1+stories.length)%stories.length;renderStory()}
+const infoPages={
+ privacy:{title:"Privacy Policy",html:"<p>Join Us ಮತ್ತು Advertisement ಫಾರ್ಮ್‌ಗಳಲ್ಲಿ ನೀವು ನೀಡುವ ವಿವರಗಳನ್ನು ನಿಮ್ಮ ಅರ್ಜಿ ಅಥವಾ ವಿಚಾರಣೆಗೆ ಪ್ರತಿಕ್ರಿಯಿಸಲು ಮಾತ್ರ ಬಳಸಲಾಗುತ್ತದೆ. Submit ಮಾಡಿದಾಗ ವಿವರಗಳು KundaOne ಅಧಿಕೃತ WhatsApp ಸಂಪರ್ಕಕ್ಕೆ ಕಳುಹಿಸಲು ಸಿದ್ಧವಾಗುತ್ತವೆ. ಸೂಕ್ಷ್ಮ ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲನೆಗಾಗಿ WhatsApp ಮೂಲಕ ಕಳುಹಿಸುವ ಮೊದಲು ಸ್ವೀಕರಿಸುವ ನಂಬರ್ ಸರಿಯೇ ಎಂದು ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</p>"},
+ terms:{title:"Terms & Conditions",html:"<p>KundaOne ಸ್ಥಳೀಯ ಗ್ರಾಹಕರು, ಅಂಗಡಿಗಳು ಮತ್ತು ಸೇವಾ ಪಾಲುದಾರರನ್ನು ಸಂಪರ್ಕಿಸುವ ವೇದಿಕೆ. ಉತ್ಪನ್ನ ಲಭ್ಯತೆ, ಬೆಲೆ, ಸೇವಾ ಪ್ರದೇಶ ಮತ್ತು ವಿತರಣಾ ಸಮಯವು ಸಂಬಂಧಿತ ಅಂಗಡಿ/ಪಾಲುದಾರರ ದೃಢೀಕರಣಕ್ಕೆ ಒಳಪಟ್ಟಿರುತ್ತದೆ. ತಪ್ಪಾದ ಮಾಹಿತಿಯ ಅರ್ಜಿಗಳನ್ನು ಪರಿಶೀಲನೆಗಾಗಿ ತಡೆಹಿಡಿಯಬಹುದು. ಸೇವೆ ಅಥವಾ ಆರ್ಡರ್ ದೃಢೀಕರಣವನ್ನು ಸಂಬಂಧಿತ ಪಾಲುದಾರರೊಂದಿಗೆ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.</p>"},
+ about:{title:"About KundaOne",html:"<p>KundaOne ಕುಂದಾಪುರ ಮತ್ತು ಸುತ್ತಮುತ್ತಲಿನ ಪ್ರದೇಶಗಳ ಜನರಿಗೆ ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳು, ದೈನಂದಿನ ಅಗತ್ಯ ವಸ್ತುಗಳು, ಮನೆ-ತೋಟದ ಸೇವೆಗಳು ಮತ್ತು ಡೆಲಿವರಿ ಪಾಲುದಾರರನ್ನು ಒಂದೇ ಡಿಜಿಟಲ್ ವೇದಿಕೆಯಲ್ಲಿ ಸಂಪರ್ಕಿಸುವ ಸ್ಥಳೀಯ ಪ್ರಯತ್ನವಾಗಿದೆ.</p>"}
+};
+function openInfo(key){const p=infoPages[key];if(!p)return;$("infoTitle").textContent=p.title;$("infoBody").innerHTML=p.html;openModal("infoModal")}
+renderStory();
+</script>
+</body>
+</html>
