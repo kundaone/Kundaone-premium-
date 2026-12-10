@@ -3,843 +3,1710 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KundaOne — Everything You Need. One App. (ಕುಂದಾಪುರ)</title>
+  <title>KundaOne - Customer App</title>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
   <style>
-    :root {
-      --primary: #0f766e;
-      --primary-dark: #042f2e;
-      --teal: #14b8a6;
-      --accent: #f97316;
-      --navy: #090d16;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --wa: #15803d;
-    }
-
+    :root { --primary: #0b2545; --primary-dark: #071930; --accent: #f97316; --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --blue: #0284c7; --purple: #6d28d9; }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    html { scroll-behavior: smooth; }
-    body { background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 100px; }
 
-    .topbar {
-      position: sticky; top: 0; z-index: 150;
-      background: rgba(9, 13, 22, 0.95);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      color: #fff;
-    }
-    .topbar-inner {
-      max-width: 1120px; margin: 0 auto; padding: 10px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    }
-    .brand-box { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .brand-logo-box {
-      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
-      background: #ffffff;
-      display: flex; align-items: center; justify-content: center; padding: 3px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-    }
-    .brand-text { min-width: 0; }
-    .brand-text h1 { font-size: 1.08rem; font-weight: 900; line-height: 1.15; letter-spacing: 0.2px; }
-    .brand-text h1 span { color: var(--accent); }
-    .brand-text small {
-      display: block; font-size: 0.68rem; color: #fed7aa;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .nav-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .nav-btn {
-      color: #e2e8f0; text-decoration: none; font-size: 0.74rem; font-weight: 800;
-      padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.14);
-      background: rgba(255,255,255,0.05); cursor: pointer;
-    }
-    .nav-btn.join { background: var(--teal); border-color: var(--teal); color: #042f2e; }
-    .nav-btn.ad { background: var(--accent); border-color: var(--accent); color: #fff; }
-    @media (max-width: 560px) { .nav-btn.hide-xs { display: none; } }
+    #appGateScreen { min-height: 100vh; background: linear-gradient(160deg, #0b2545 0%, #173b66 55%, #0f172a 100%); padding: 18px 14px 36px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+    .gate-brand { text-align: center; color: #fff; margin: 10px 0 16px; }
+    .gate-brand h1 { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.4px; }
+    .gate-brand h1 span { color: var(--accent); }
+    .gate-brand p { font-size: 0.8rem; color: #fed7aa; margin-top: 4px; }
+    .gate-card { width: 100%; max-width: 520px; background: #ffffff; border-radius: 20px; padding: 18px; box-shadow: 0 16px 36px rgba(0,0,0,0.35); border: 1px solid #e2e8f0; }
+    .gate-lock-pill { display: inline-block; background: #fee2e2; color: #991b1b; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
 
-    .hero {
-      background:
-        radial-gradient(circle at 82% 18%, rgba(20, 184, 166, 0.24), transparent 42%),
-        radial-gradient(circle at 16% 85%, rgba(249, 115, 22, 0.20), transparent 48%),
-        linear-gradient(160deg, #042f2e 0%, #090d16 58%, #111827 100%);
-      color: #fff; padding: 32px 16px 40px;
-    }
-    .hero-grid {
-      max-width: 1120px; margin: 0 auto;
-      display: grid; grid-template-columns: 1.15fr 0.95fr; gap: 22px; align-items: center;
-    }
-    @media (max-width: 880px) { .hero-grid { grid-template-columns: 1fr; } }
+    #mainAppShell { display: none; }
 
-    .hero-tag {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 5px 12px; border-radius: 999px;
-      background: rgba(255,255,255,0.08); border: 1px solid rgba(94,234,212,0.28);
-      color: #5eead4; font-size: 0.72rem; font-weight: 800; margin-bottom: 12px;
-    }
-    .pulse { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
-    .hero h2 { font-size: clamp(1.65rem, 3.8vw, 2.5rem); font-weight: 900; line-height: 1.16; margin-bottom: 12px; }
-    .hero h2 span { color: #5eead4; }
-    .hero p.sub { color: #cbd5e1; font-size: 0.92rem; max-width: 560px; margin-bottom: 18px; }
-    .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    header { background: linear-gradient(135deg, #0b2545 0%, #173b66 100%); color: white; padding: 11px 16px; position: sticky; top: 0; z-index: 120; box-shadow: 0 4px 14px rgba(11,37,69,0.25); }
+    .header-inner { max-width: 660px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo-box { width: 40px; height: 40px; background: #ffffff; border-radius: 11px; display: flex; align-items: center; justify-content: center; padding: 4px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    .brand h1 { font-size: 1.22rem; font-weight: 900; letter-spacing: -0.3px; }
+    .brand h1 span { color: var(--accent); }
+    .brand small { font-size: 0.68rem; opacity: 0.92; display: block; margin-top: 1px; color: #fed7aa; }
+    .hdr-btns { display: flex; gap: 6px; flex-shrink: 0; }
+    .container { max-width: 660px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border-radius: 15px; padding: 14px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
 
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-      padding: 10px 15px; border-radius: 11px; border: none; font-weight: 800;
-      font-size: 0.85rem; cursor: pointer; text-decoration: none; transition: 0.18s;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn-teal { background: var(--teal); color: #042f2e; }
-    .btn-orange { background: var(--accent); color: #fff; }
-    .btn-ghost { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.18); }
-    .btn-dark { background: var(--navy); color: #fff; }
-    .btn-success { background: var(--success); color: #fff; }
-    .btn-wa { background: var(--wa); color: #fff; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-sm { padding: 6px 10px; font-size: 0.76rem; border-radius: 8px; }
-
-    .ad-panel {
-      background: rgba(17, 24, 39, 0.82); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 18px; padding: 12px; box-shadow: 0 20px 42px rgba(0,0,0,0.42);
-    }
-    .ad-meta-bar { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 700; color: #cbd5e1; margin-bottom: 8px; }
-    .ad-carousel { position: relative; border-radius: 13px; overflow: hidden; background: #020617; height: 215px; }
+    .ad-carousel { position: relative; border-radius: 16px; overflow: hidden; margin-bottom: 14px; box-shadow: 0 6px 18px rgba(15,23,42,0.12); background: #0b2545; height: 156px; }
     .ad-slides { display: flex; height: 100%; transition: transform 0.45s ease; }
-    .ad-slide { min-width: 100%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
+    .ad-slide { min-width: 100%; height: 100%; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0b2545; }
     .ad-slide img, .ad-slide video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .ad-badge { position: absolute; top: 8px; left: 8px; background: rgba(9,13,22,0.82); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; }
-    .ad-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 4; }
-    .ad-dot { width: 7px; height: 7px; border-radius: 50%; border: none; background: rgba(255,255,255,0.45); cursor: pointer; padding: 0; }
-    .ad-dot.active { width: 18px; border-radius: 8px; background: #fff; }
+    .ad-badge-corner { position: absolute; top: 8px; left: 8px; background: rgba(11,37,69,0.78); color: #fff; font-size: 0.62rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; letter-spacing: 0.4px; pointer-events: none; }
+    .ad-dots { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 5; }
+    .ad-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.45); border: none; cursor: pointer; padding: 0; }
+    .ad-dot.active { width: 18px; border-radius: 8px; background: #ffffff; }
 
-    .section { max-width: 1120px; margin: 0 auto; padding: 32px 16px; }
-    .sec-head { margin-bottom: 16px; }
-    .sec-pill {
-      display: inline-block; font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
-      letter-spacing: 0.6px; color: var(--primary); background: #f0fdfa;
-      border: 1px solid #99f6e4; padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
-    }
-    .sec-head h3 { font-size: 1.35rem; font-weight: 900; color: var(--navy); }
-    .sec-head p { font-size: 0.88rem; color: var(--muted); margin-top: 3px; }
+    label { font-size: 0.78rem; font-weight: 700; color: var(--primary); display: block; margin-top: 8px; margin-bottom: 4px; }
+    label:first-child { margin-top: 0; }
+    select, input, textarea { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.9rem; background: #fff; outline: none; }
+    .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .cat-btn { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 4px; text-align: center; font-size: 0.7rem; font-weight: 700; cursor: pointer; position: relative; }
+    .cat-btn.active { border-color: var(--accent); background: #fff7ed; color: var(--primary); }
+    .cat-btn.soon { opacity: 0.72; }
+    .badge-soon { position: absolute; top: -6px; right: 4px; background: var(--accent); color: white; font-size: 0.54rem; font-weight: 800; padding: 2px 5px; border-radius: 6px; }
+    .cat-btn span.ico { font-size: 1.35rem; display: block; margin-bottom: 2px; }
 
-    .story-stage {
-      background: linear-gradient(135deg, #090d16 0%, #064e3b 100%);
-      color: #fff; border-radius: 22px; padding: 22px;
-      box-shadow: 0 16px 36px rgba(15,23,42,0.14);
-    }
-    .story-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-    .story-badge {
-      background: rgba(255,255,255,0.12); border: 1px solid rgba(94,234,212,0.3);
-      color: #5eead4; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-    }
-    .story-controls { display: flex; gap: 6px; align-items: center; }
-    .story-title { font-size: 1.25rem; font-weight: 900; color: #fff; margin-bottom: 8px; }
-    .story-body { font-size: 0.92rem; color: #e2e8f0; margin-bottom: 12px; }
-    .story-places { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 10px; }
-    .place-pill {
-      background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.15);
-      color: #fde68a; font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-    }
-    .story-progress { display: flex; gap: 6px; margin-top: 14px; }
-    .prog-bar { flex: 1; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.2); cursor: pointer; }
-    .prog-bar.active { background: var(--teal); }
-
-    .track-card, .why-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 18px; box-shadow: 0 6px 20px rgba(15,23,42,0.04);
-    }
-    .track-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
-    .track-row input {
-      flex: 1; min-width: 210px; padding: 11px 13px;
-      border: 1.5px solid var(--border); border-radius: 11px; font-size: 0.92rem; outline: none;
-    }
-    .track-result { margin-top: 12px; padding: 13px; border-radius: 13px; background: #f8fafc; border: 1px solid var(--border); display: none; font-size: 0.86rem; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 12px; }
-    .box-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; }
-    .box-ico { width: 38px; height: 38px; border-radius: 11px; background: #f0fdfa; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.15rem; margin-bottom: 9px; }
-    .box-card h4 { font-size: 0.96rem; font-weight: 800; color: var(--navy); margin-bottom: 4px; }
-    .box-card p { font-size: 0.82rem; color: var(--muted); }
-
-    .why-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    .why-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .why-item b { display: block; font-size: 0.9rem; color: var(--primary-dark); margin-bottom: 4px; }
-    .why-item span { font-size: 0.82rem; color: var(--muted); }
-
-    .doc-hint-box {
-      margin-top: 12px; padding: 11px 12px; border-radius: 12px;
-      background: #f0fdf4; border: 1px solid #86efac; color: #14532d; font-size: 0.8rem;
-    }
-    .doc-hint-box b { display: block; margin-bottom: 3px; }
-
-    footer { background: var(--navy); color: #cbd5e1; padding: 30px 16px 22px; margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .footer-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-    .footer-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 0.82rem; }
-    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.8rem; }
-    .footer-link-btn {
-      background: none; border: none; color: #e2e8f0; font-weight: 600; cursor: pointer;
-      text-decoration: none; font-size: 0.8rem; padding: 0; transition: color 0.15s;
-    }
-    .footer-link-btn:hover { color: #5eead4; text-decoration: underline; text-underline-offset: 3px; }
-    .footer-bottom { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.74rem; color: #94a3b8; }
-
-    .modal { display: none; position: fixed; inset: 0; background: rgba(9,13,22,0.72); z-index: 300; align-items: center; justify-content: center; padding: 14px; }
+    .prod-card { background: white; border-radius: 15px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); display: flex; gap: 12px; align-items: flex-start; }
+    .prod-card.oos { opacity: 0.72; background: #fffafa; }
+    .prod-img-wrap { width: 82px; height: 82px; border-radius: 12px; overflow: hidden; background: #f1f5f9; border: 1px solid #e2e8f0; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+    .prod-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prod-body { flex: 1; min-width: 0; }
+    .prod-body h3 { font-size: 0.98rem; font-weight: 800; }
+    .wt-pills { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .wt-pill { border: 1.5px solid var(--border); background: #fff; color: var(--text); padding: 5px 10px; border-radius: 8px; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+    .wt-pill.active { border-color: var(--accent); background: #ffedd5; color: var(--primary); }
+    .cut-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; margin-top: 8px; }
+    .cut-row.no-cut { grid-template-columns: 1fr; }
+    .kg-stepper { display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 9px; padding: 3px 6px; width: fit-content; }
+    .step-btn { width: 26px; height: 26px; border-radius: 7px; border: none; background: var(--primary); color: white; font-weight: 800; font-size: 0.95rem; cursor: pointer; }
+    .step-val { font-size: 0.82rem; font-weight: 800; min-width: 56px; text-align: center; color: var(--primary); }
+    .price-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #e2e8f0; }
+    .price-now { font-size: 1.08rem; font-weight: 900; color: var(--primary); }
+    .btn { background: var(--primary); color: white; border: none; padding: 9px 14px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.84rem; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-accent { background: var(--accent); }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+    .btn-blue { background: var(--blue); }
+    .btn-purple { background: var(--purple); }
+    .btn-sm { padding: 6px 10px; font-size: 0.76rem; }
+    .cart-float { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: 93%; max-width: 630px; background: #0b2545; color: white; padding: 13px 16px; border-radius: 15px; display: none; justify-content: space-between; align-items: center; z-index: 200; box-shadow: 0 10px 25px rgba(0,0,0,0.28); }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 300; align-items: flex-end; justify-content: center; }
     .modal.open { display: flex; }
-    .modal-sheet { background: #fff; color: var(--text); width: 100%; max-width: 540px; border-radius: 20px; padding: 22px; max-height: 90vh; overflow-y: auto; }
-    .modal-sheet label { display: block; font-size: 0.76rem; font-weight: 800; color: var(--primary); margin-top: 10px; margin-bottom: 4px; }
-    .modal-sheet input, .modal-sheet select { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.88rem; background: #fff; outline: none; }
-    .info-content h4 { font-size: 0.95rem; font-weight: 800; color: var(--navy); margin-top: 14px; margin-bottom: 5px; }
-    .info-content p { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
-    .info-content ul { padding-left: 18px; font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
-    .info-content li { margin-bottom: 6px; }
+    .modal-sheet { background: white; width: 100%; max-width: 660px; border-radius: 22px 22px 0 0; padding: 20px; max-height: 92vh; overflow-y: auto; }
+    .bill-table { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; font-size: 0.88rem; }
+    .bill-line { display: flex; justify-content: space-between; margin: 5px 0; }
+    .bill-total { display: flex; justify-content: space-between; border-top: 1.5px solid #cbd5e1; padding-top: 8px; margin-top: 8px; font-size: 1.08rem; font-weight: 900; color: var(--primary); }
+    .pay-box { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .pay-card { border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 10px; display: flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 800; cursor: pointer; background: #fff; }
+    .pay-card input { width: auto; margin: 0; }
+    .toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #0b2545; color: white; padding: 9px 16px; border-radius: 22px; font-size: 0.84rem; font-weight: 700; z-index: 500; display: none; text-align: center; max-width: 92%; }
+    .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 11px; margin-top: 8px; background: #f8fafc; font-size: 0.85rem; }
+    .otp-badge-box { margin-top: 8px; background: #fff7ed; border: 1.5px dashed #f97316; border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .otp-code-big { font-size: 1.2rem; font-weight: 900; letter-spacing: 3px; color: #c2410c; background: #ffedd5; padding: 3px 10px; border-radius: 8px; }
+    .pill { padding: 2px 8px; border-radius: 12px; font-size: 0.7rem; font-weight: 800; background: #fef3c7; color: #92400e; }
+    .pill.closed { background: #fee2e2; color: #991b1b; }
+    .pill.open { background: #dcfce7; color: #166534; }
+    .service-note-box { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 8px 10px; border-radius: 10px; font-size: 0.76rem; font-weight: 700; margin-top: 8px; }
+    .loc-card { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px; margin-top: 8px; font-size: 0.78rem; }
+    .otp-auth-card { background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .otp-row { display: flex; gap: 8px; margin-top: 8px; }
+    .otp-status-badge { display: inline-block; margin-top: 8px; font-size: 0.75rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: #fef3c7; color: #92400e; }
+    .otp-status-badge.verified { background: #dcfce7; color: #166534; }
 
-    .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; z-index: 500; display: none; }
+    .acc-tabs { display: flex; gap: 6px; overflow-x: auto; margin: 12px 0; padding-bottom: 4px; }
+    .acc-tab { padding: 7px 11px; border-radius: 10px; border: 1px solid var(--border); background: #f1f5f9; font-size: 0.74rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .acc-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .wallet-box { background: linear-gradient(135deg, #0b2545 0%, #f97316 100%); color: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .wallet-box small { font-size: 0.72rem; opacity: 0.92; display: block; }
+    .wallet-box b { font-size: 1.65rem; font-weight: 900; display: block; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ref-code-box { background: #fff7ed; border: 1.5px dashed var(--accent); border-radius: 12px; padding: 12px; text-align: center; margin: 10px 0; }
+    .ref-code-box b { font-size: 1.25rem; color: var(--primary); letter-spacing: 1px; display: block; margin-top: 4px; }
+    .coupon-header-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; margin-bottom: 4px; }
+    .coupon-header-row label { margin: 0; }
+    .coupon-tags-inline { display: flex; gap: 5px; flex-wrap: wrap; }
+    .coupon-code-chip { background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; cursor: pointer; }
+    .coupon-row { display: flex; gap: 8px; margin-top: 4px; }
   </style>
 </head>
 <body>
 
 <div id="toast" class="toast"></div>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand-box">
-      <div class="brand-logo-box">
-        <svg viewBox="0 0 100 110" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
-          <path d="M36 22 V14 C36 7 64 7 64 14 V22" fill="none" stroke="#0b2545" stroke-width="6" stroke-linecap="round"/>
-          <rect x="25" y="22" width="50" height="76" rx="25" fill="#0b2545"/>
-          <rect x="37" y="34" width="12" height="52" rx="5" fill="#ffffff"/>
-          <path d="M20 58 Q40 68 78 28 L88 38 L58 63 L85 92 L67 92 L47 68 Q27 68 20 58 Z" fill="#f97316"/>
-        </svg>
-      </div>
-      <div class="brand-text">
-        <h1>Kunda<span>One</span></h1>
-        <small id="headerTagline">Everything You Need. One App. • ಕುಂದಾಪುರ</small>
-      </div>
-    </div>
-    <div class="nav-actions">
-      <a class="nav-btn hide-xs" href="#kundapura-story">ಕುಂದಾಪುರ</a>
-      <a class="nav-btn hide-xs" href="#track-order">Order No</a>
-      <button type="button" class="nav-btn join" onclick="openJoinModal()">🤝 Join Us</button>
-      <button type="button" class="nav-btn ad" onclick="openModal('adModal')">📢 Ad ನೀಡಿ</button>
-    </div>
+<div id="appGateScreen">
+  <div class="gate-brand">
+    <h1>Kunda<span>One</span></h1>
+    <p>Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.</p>
   </div>
-</header>
 
-<section class="hero">
-  <div class="hero-grid">
-    <div>
-      <div class="hero-tag">
-        <span class="pulse"></span>
-        <span>KundaOne • Everything You Need. One App.</span>
-      </div>
-      <h2>ಮನೆಯ ಬಾಗಿಲಿಗೆ <span>ತಾಜಾ ಉತ್ಪನ್ನಗಳು & ಅಗತ್ಯ ಸೇವೆಗಳು</span></h2>
-      <p class="sub">
-        ಮೀನು, ಚಿಕನ್, ದಿನಸಿ, ಹಣ್ಣುಗಳು, ಡೈರಿ ಉತ್ಪನ್ನಗಳಿಂದ ಹಿಡಿದು ಎಲೆಕ್ಟ್ರಿಕಲ್, ಪ್ಲಂಬಿಂಗ್, ತೆಂಗಿನ ಮರ ಹತ್ತುವ ಸೇವೆ, ಹುಲ್ಲು ಕತ್ತರಿಸುವುದು ಮತ್ತು ಔಷಧಿವರೆಗೆ — ನಿಮ್ಮ ದಿನನಿತ್ಯದ ಅಗತ್ಯಗಳನ್ನು ಒಂದೇ ವೇದಿಕೆಯಲ್ಲಿ ತಲುಪಿಸುವ KundaOne ವ್ಯವಸ್ಥೆ.
+  <div class="gate-card">
+    <span class="gate-lock-pill">🔒 Default Locked — OTP & Register Required</span>
+
+    <div class="otp-auth-card" id="gateOtpStep">
+      <b style="font-size:0.92rem; color:var(--primary);">📲 Step 1: ಮೊಬೈಲ್ ನಂಬರ್ & Send OTP</b>
+      <p style="font-size:0.76rem; color:var(--muted); margin-top:2px;">
+        ನಿಮ್ಮ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ಹಾಕಿ <b>Send OTP</b> ಒತ್ತಿ. WhatsApp ನಲ್ಲಿ ಬಂದ OTP ಇಲ್ಲಿ ಹಾಕಿ <b>Verify OTP</b> ಒತ್ತಿದರೆ Register Form ತೆರೆಯುತ್ತದೆ.
       </p>
-      <div class="hero-btns">
-        <button type="button" class="btn btn-teal" onclick="openJoinModal()">🤝 Join Us (Owner / Rider)</button>
-        <a class="btn btn-ghost" href="#track-order">🔍 Track Order No</a>
-        <button type="button" class="btn btn-orange" onclick="openModal('adModal')">📢 Advertise With Us</button>
+
+      <label style="margin-top:8px;">ಮೊಬೈಲ್ ನಂಬರ್ (10 ಅಂಕಿ) *</label>
+      <div class="otp-row">
+        <input type="tel" id="gatePhone" maxlength="10" inputmode="numeric" placeholder="9876543210">
+        <button type="button" class="btn btn-blue btn-sm" id="gateSendOtpBtn" onclick="sendGateOtp()">Send OTP</button>
       </div>
-    </div>
 
-    <div class="ad-panel">
-      <div class="ad-meta-bar">
-        <span>🎬 Featured Ads & Offers</span>
-        <span id="adCounter">Live Ad</span>
+      <div id="gateWaLaunchRow" style="display:none; margin-top:8px;">
+        <a id="gateWaLinkBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success" style="width:100%;">💬 WhatsApp ನಲ್ಲಿ OTP ಮೆಸೇಜ್ ತೆರೆಯಿರಿ</a>
       </div>
-      <div class="ad-carousel">
-        <div class="ad-slides" id="adSlidesTrack"></div>
-        <div class="ad-dots" id="adDotsBox"></div>
+
+      <div id="gateOtpVerifyBox" style="display:none; margin-top:8px;">
+        <label>WhatsApp ನಲ್ಲಿ ಬಂದ 4-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ *</label>
+        <div class="otp-row">
+          <input type="text" id="gateOtpInput" maxlength="4" inputmode="numeric" placeholder="Enter OTP">
+          <button type="button" class="btn btn-success btn-sm" onclick="verifyGateOtp()">Verify OTP</button>
+        </div>
       </div>
+
+      <span id="gateOtpBadge" class="otp-status-badge">⚠️ OTP Not Verified</span>
     </div>
-  </div>
-</section>
 
-<section class="section" id="kundapura-story">
-  <div class="sec-head">
-    <span class="sec-pill">ಕುಂದಾಪುರದ ಪರಿಚಯ • ಆಟೋ ಬದಲಾಗುವ ಕಥೆ</span>
-    <h3>ಕುಂದಾಪುರದ ಸಂಸ್ಕೃತಿ, ಪುಣ್ಯಕ್ಷೇತ್ರಗಳು & ನೆಲದ ಲಯ</h3>
-    <p>ಪ್ರತಿ ಕೆಲವು ಸೆಕೆಂಡ್‌ಗಳಿಗೊಮ್ಮೆ ಕುಂದಾಪುರದ ವಿಭಿನ್ನ ಮುಖಗಳು ತಾನಾಗಿಯೇ ಬದಲಾಗುತ್ತಿರುತ್ತವೆ</p>
-  </div>
+    <div id="gateRegisterForm" style="display:none;">
+      <b style="font-size:0.94rem; color:var(--success); display:block; margin-bottom:6px;">📝 Step 2: Customer Registration</b>
 
-  <div class="story-stage">
-    <div class="story-top">
-      <span class="story-badge" id="storyBadge">01 / 04 • ಪವಿತ್ರ ಕ್ಷೇತ್ರಗಳು</span>
-      <div class="story-controls">
-        <button type="button" class="btn btn-sm btn-ghost" onclick="prevStory()">◀ Prev</button>
-        <button type="button" class="btn btn-sm btn-ghost" onclick="nextStory()">Next ▶</button>
+      <div class="grid-2">
+        <div>
+          <label>ನಿಮ್ಮ ಹೆಸರು *</label>
+          <input type="text" id="gateName" placeholder="ಉದಾ: ರಮೇಶ್ ಶೆಟ್ಟಿ">
+        </div>
+        <div>
+          <label>ಮನೆ ಸಂಖ್ಯೆ / ಫ್ಲಾಟ್</label>
+          <input type="text" id="gateHouse" placeholder="ಉದಾ: ಮನೆ ನಂ 12">
+        </div>
       </div>
-    </div>
-    <h4 class="story-title" id="storyTitle"></h4>
-    <p class="story-body" id="storyBody"></p>
-    <div class="story-places" id="storyPlaces"></div>
-    <div class="story-progress" id="storyProgress"></div>
-  </div>
-</section>
 
-<section class="section" id="track-order" style="padding-top: 6px;">
-  <div class="sec-head">
-    <span class="sec-pill">ಆರ್ಡರ್ ಸ್ಥಿತಿ</span>
-    <h3>ನಿಮ್ಮ Order No ಮೂಲಕ ಲೈವ್ ಸ್ಟೇಟಸ್ ಪರಿಶೀಲಿಸಿ</h3>
-    <p>ಆರ್ಡರ್ ಮಾಡಿದಾಗ ದೊರೆತ Order No (ಉದಾ: KO1234) ನಮೂದಿಸಿ ತಕ್ಷಣ ಸ್ಥಿತಿ ತಿಳಿಯಿರಿ</p>
-  </div>
-
-  <div class="track-card">
-    <label for="orderNoInput" style="font-size:0.8rem; font-weight:800; color:var(--primary);">Order No ನಮೂದಿಸಿ</label>
-    <div class="track-row">
-      <input type="text" id="orderNoInput" placeholder="ಉದಾ: KO1024 / KF1024">
-      <button type="button" class="btn btn-dark" onclick="trackByOrderNo()">🔍 Status ನೋಡಿ</button>
-    </div>
-    <div class="track-result" id="orderTrackResult"></div>
-  </div>
-</section>
-
-<section class="section" id="services" style="padding-top: 6px;">
-  <div class="sec-head">
-    <span class="sec-pill">ಸೇವೆಗಳು & ವಿಭಾಗಗಳು</span>
-    <h3>KundaOne ವೇದಿಕೆಯಲ್ಲಿರುವ ವಿಭಾಗಗಳು ಮತ್ತು ಸೇವೆಗಳು</h3>
-    <p>ದೈನಂದಿನ ಆಹಾರ ಪದಾರ್ಥಗಳಿಂದ ಹಿಡಿದು ಮನೆ ಮತ್ತು ತೋಟದ ಅಗತ್ಯ ಸೇವೆಗಳವರೆಗೆ</p>
-  </div>
-
-  <div class="grid-3">
-    <div class="box-card">
-      <div class="box-ico">🐟</div>
-      <h4>Fresh Fish & Chicken</h4>
-      <p>ತಾಜಾ ಮೀನು ಮತ್ತು ಚಿಕನ್ — ಇಷ್ಟದ ತೂಕ, ಕಟಿಂಗ್ ಆಯ್ಕೆ ಮತ್ತು ವಿಶೇಷ ನೋಟ್ (`ತಲೆ ಬೇಕು / ಬಾಲ ಬೇಡ`) ಸೌಲಭ್ಯ.</p>
-    </div>
-    <div class="box-card">
-      <div class="box-ico">🛒</div>
-      <h4>Grocery & Fruits</h4>
-      <p>ಅಡುಗೆ ಮನೆಯ ದೈನಂದಿನ ದಿನಸಿ ಸಾಮಗ್ರಿಗಳು ಹಾಗೂ ತಾಜಾ ಹಣ್ಣುಗಳ ಸುಲಭ ಆಯ್ಕೆ.</p>
-    </div>
-    <div class="box-card">
-      <div class="box-ico">🥛</div>
-      <h4>Dairy Items</h4>
-      <p>ಹಾಲು, ಮೊಸರು, ಬೆಣ್ಣೆ, ತುಪ್ಪ ಸೇರಿದಂತೆ ದೈನಂದಿನ ಡೈರಿ ಉತ್ಪನ್ನಗಳ ವ್ಯವಸ್ಥೆ.</p>
-    </div>
-    <div class="box-card">
-      <div class="box-ico">🔧</div>
-      <h4>Electric & Plumbing</h4>
-      <p>ವೈರಿಂಗ್, ಸ್ವಿಚ್-ಬೋರ್ಡ್, ಮೋಟಾರ್, ಪೈಪ್ ಮತ್ತು ನಲ್ಲಿ ದುರಸ್ತಿಗೆ ತಾಂತ್ರಿಕ ಸೇವೆಗಳು.</p>
-    </div>
-    <div class="box-card">
-      <div class="box-ico">🌴</div>
-      <h4>ತೆಂಗಿನ ಮರ & Grass Cutting</h4>
-      <p>ತೆಂಗಿನ ಮರ ಹತ್ತುವ ಸೇವೆ ಹಾಗೂ ತೋಟ/ಅಂಗಳದ ಹುಲ್ಲು ಕತ್ತರಿಸುವ (Grass Cutting) ಸೇವೆಗಳು.</p>
-    </div>
-    <div class="box-card">
-      <div class="box-ico">💊</div>
-      <h4>Medicine & Local Support</h4>
-      <p>ಅಗತ್ಯ ಔಷಧಿ ಸೇವೆ ಹಾಗೂ ಸ್ಥಳೀಯ ಜಾಹೀರಾತು ಮತ್ತು ಪಾಲುದಾರರ ನೆಟ್‌ವರ್ಕ್.</p>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="padding-top: 6px;">
-  <div class="why-card">
-    <span class="sec-pill">ನಮ್ಮ ಆಯ್ಕೆ ಯಾಕೆ?</span>
-    <h3 style="font-size:1.3rem; font-weight:900; color:var(--navy);">KundaOne ಆ್ಯಪ್ ಅನ್ನೇ ಯಾಕೆ ಬಳಸಬೇಕು?</h3>
-    <p style="font-size:0.86rem; color:var(--muted); margin-top:3px;">ಒಮ್ಮೆ ಬಳಸಿದರೆ ಡಿಲೀಟ್ ಮಾಡದೆ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲೇ ಉಳಿಸಿಕೊಂಡು ಪದೇ ಪದೇ ಆರ್ಡರ್ ಮಾಡುವಷ್ಟು ಉಪಯುಕ್ತ</p>
-
-    <div class="why-grid">
-      <div class="why-item">
-        <b>ಪ್ರತಿ ದಿನದ ಅಗತ್ಯಕ್ಕೆ ಒಂದೇ ಜಾಗ</b>
-        <span>ಮುಂಜಾನೆಯ ತಾಜಾ ಮೀನು/ಚಿಕನ್‌ನಿಂದ ಮನೆಯ ಸಣ್ಣಪುಟ್ಟ ಸೇವೆಗಳವರೆಗೆ ಎಲ್ಲವೂ ಒಂದೇ ಕಡೆ ಲಭ್ಯ.</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <label style="margin:0;">ವಿಳಾಸ & Landmark *</label>
+        <button type="button" class="btn btn-sm btn-blue" onclick="detectRealLocation('gate')">📍 GPS Location</button>
       </div>
-      <div class="why-item">
-        <b>ನಿಮ್ಮ ರುಚಿಗೆ ತಕ್ಕ ಕಟಿಂಗ್ & Note</b>
-        <span>`ತಲೆ ಬೇಕು`, `ಬಾಲ ಬೇಡ` ಮುಂತಾದ ಸೂಚನೆಗಳನ್ನು ನೇರವಾಗಿ ಬರೆಯುವ ಸೌಲಭ್ಯ.</span>
+      <textarea id="gateAddr" rows="2" placeholder="ಉದಾ: ಭಾಗ್ವಾಡಿ ಜಂಕ್ಷನ್ ಹತ್ತಿರ, ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್"></textarea>
+
+      <div class="loc-card" id="gateLocBox">
+        <b>🗺️ GPS Location:</b> <span id="gateLocText">ಇನ್ನೂ GPS Location ಸೆಟ್ ಮಾಡಿಲ್ಲ</span>
       </div>
-      <div class="why-item">
-        <b>ನಮ್ಮ ನೆಲದವರ ಸೇವೆ & ನಂಬಿಕೆ</b>
-        <span>ಕುಂದಾಪುರ ಭಾಗದ ಸ್ಥಳೀಯ ಅಂಗಡಿಗಳು ಮತ್ತು ಸೇವಾ ಪಾಲುದಾರರೊಂದಿಗೆ ನೇರ ಸಂಪರ್ಕ.</span>
-      </div>
-      <div class="why-item">
-        <b>ಲೈವ್ ಅಪ್‌ಡೇಟ್ & ಬ್ರ್ಯಾಂಡ್ ಪ್ರಚಾರ</b>
-        <span>ರಿಯಲ್-ಟೈಮ್ ಸ್ಥಿತಿ ಮತ್ತು Image/Video ಜಾಹೀರಾತುಗಳ ಮೂಲಕ ಸ್ಥಳೀಯ ವ್ಯವಹಾರಗಳಿಗೆ ಬೆಂಬಲ.</span>
-      </div>
-    </div>
-  </div>
-</section>
 
-<footer>
-  <div class="footer-wrap">
-    <div class="footer-top">
-      <div>
-        <strong style="color:#fff;">KundaOne</strong> &mdash; Everything You Need. One App. Serving Kundapura & Surrounding Areas.
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-sm btn-teal" onclick="openJoinModal()">🤝 Join Us</button>
-        <button type="button" class="btn btn-sm btn-orange" onclick="openModal('adModal')">📢 Advertise With Us</button>
-      </div>
-    </div>
-
-    <div class="footer-links">
-      <button type="button" class="footer-link-btn" onclick="openInfoModal('about')">About Us</button>
-      <button type="button" class="footer-link-btn" onclick="openInfoModal('terms')">Terms &amp; Conditions</button>
-      <button type="button" class="footer-link-btn" onclick="openInfoModal('privacy')">Privacy Policy</button>
-      <button type="button" class="footer-link-btn" onclick="openInfoModal('refund')">Refund &amp; Support</button>
-      <a class="footer-link-btn" href="https://wa.me/919108151310" target="_blank" rel="noopener noreferrer">WhatsApp Support</a>
-    </div>
-
-    <div class="footer-bottom">
-      <span>&copy; 2026 KundaOne. All rights reserved.</span>
-      <span>Support: +91 9108151310</span>
-    </div>
-  </div>
-</footer>
-
-<div class="modal" id="infoModal">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px;">
-      <h3 id="infoModalTitle" style="font-size:1.05rem; font-weight:900; color:var(--navy);">Information</h3>
-      <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('infoModal')">✕</button>
-    </div>
-    <div id="infoModalBody" class="info-content"></div>
-  </div>
-</div>
-
-<div class="modal" id="joinModal">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="font-size:1.05rem; font-weight:900;">🤝 Join KundaOne</h3>
-      <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('joinModal')">✕</button>
-    </div>
-
-    <label>ನೀವು ಯಾರಾಗಿ ಸೇರಲು ಬಯಸುತ್ತೀರಿ? *</label>
-    <select id="joinRoleSelect" onchange="toggleJoinRoleFields()">
-      <option value="shop_owner">🏪 Shop Owner (ಅಂಗಡಿ ಮಾಲೀಕರು)</option>
-      <option value="delivery_boy">🛵 Delivery Boy (ಡೆಲಿವರಿ ಪಾಲುದಾರರು)</option>
-    </select>
-
-    <label>ನಿಮ್ಮ ಊರು ಯಾವ Zone ಗೆ ಬರುತ್ತದೆ? (Zone ಆಯ್ಕೆ ಮಾಡಿ) *</label>
-    <select id="joinZoneSelect"></select>
-
-    <label>ನಿಮ್ಮ ಊರು / ಪ್ರದೇಶದ ಹೆಸರು *</label>
-    <input type="text" id="joinTown" placeholder="ಉದಾ: ಬಗ್ವಾಡಿ / ಹೆಮ್ಮಾಡಿ / ಕೋಟೇಶ್ವರ">
-
-    <label>ಪೂರ್ಣ ಹೆಸರು *</label>
-    <input type="text" id="joinName" placeholder="ಉದಾ: ರಮೇಶ್ ನಾಯ್ಕ">
-
-    <label>ಮೊಬೈಲ್ / WhatsApp ನಂಬರ್ (10 ಅಂಕಿ) *</label>
-    <input type="tel" id="joinPhone" maxlength="10" placeholder="9876543210">
-
-    <div id="ownerExtraFields">
-      <label>ಅಂಗಡಿ / ಬ್ಯುಸಿನೆಸ್ ಹೆಸರು *</label>
-      <input type="text" id="joinShopName" placeholder="ಉದಾ: ಶ್ರೀ ಲಕ್ಷ್ಮಿ ಫ್ರೆಶ್ ಸ್ಟೋರ್">
-
-      <label>ವಿಭಾಗ / ಸೇವೆ *</label>
-      <input type="text" id="joinServiceType" placeholder="ಉದಾ: Fish, Chicken, Grocery, Electric, Plumbing...">
-
-      <label>ಅಂಗಡಿಯ ವಿಳಾಸ / ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್ *</label>
-      <input type="text" id="joinShopAddr" placeholder="ಉದಾ: ಮುಖ್ಯ ರಸ್ತೆ, ಹತ್ತಿರ ಬಸ್ ನಿಲ್ದಾಣ">
-    </div>
-
-    <div id="riderExtraFields" style="display:none;">
-      <label>ವಾಹನದ ವಿವರ (Bike / Scooter) *</label>
-      <input type="text" id="joinVehicle" placeholder="ಉದಾ: Hero Splendor / Honda Activa">
-
-      <label>ವಾಹನ ನಂಬರ್ / Driving License ವಿವರ *</label>
-      <input type="text" id="joinLicenseNo" placeholder="ಉದಾ: KA20-XX-1234 / DL No">
-    </div>
-
-    <div class="doc-hint-box" id="docRequirementHint">
-      <b>📎 ವೆರಿಫಿಕೇಶನ್ ಡಾಕ್ಯುಮೆಂಟ್ ಸೂಚನೆ:</b>
-      ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ ತಕ್ಷಣ ನಿಮ್ಮ <strong>ID Card</strong> ಮತ್ತು <strong>ಅಂಗಡಿ ಫೋಟೋ / ಬ್ಯುಸಿನೆಸ್ ವಿವರ</strong>ವನ್ನು <strong>WhatsApp</strong> ಮೂಲಕ ಕಳುಹಿಸಿ.
-    </div>
-
-    <button type="button" id="submitJoinBtn" class="btn btn-success" style="width:100%; margin-top:14px;" onclick="submitJoinRegistration()">✅ Submit & Send to WhatsApp</button>
-
-    <div id="afterJoinWaBox" style="display:none; margin-top:12px; padding:12px; border-radius:12px; background:#f0fdf4; border:1px solid #86efac; text-align:center;">
-      <div style="font-size:0.84rem; font-weight:800; color:#14532d; margin-bottom:8px;" id="afterJoinMsg"></div>
-      <a id="waDocLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="width:100%;">📲 WhatsApp ನಲ್ಲಿ Documents ಕಳುಹಿಸಿ</a>
+      <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="completeGateRegistration()">✅ Register & Open Full App</button>
     </div>
   </div>
 </div>
 
-<div class="modal" id="adModal">
-  <div class="modal-sheet">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h3 style="font-size:1.05rem; font-weight:900;">📢 Advertise With KundaOne</h3>
-      <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('adModal')">✕</button>
+<div id="mainAppShell">
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo-box" title="KundaOne - Everything You Need. One App.">
+          <svg viewBox="0 0 100 110" width="32" height="32" xmlns="http://www.w3.org/2000/svg">
+            <path d="M36 22 V14 C36 7 64 7 64 14 V22" fill="none" stroke="#0b2545" stroke-width="6" stroke-linecap="round"/>
+            <rect x="25" y="22" width="50" height="76" rx="25" fill="#0b2545"/>
+            <rect x="37" y="34" width="12" height="52" rx="5" fill="#ffffff"/>
+            <path d="M20 58 Q40 68 78 28 L88 38 L58 63 L85 92 L67 92 L47 68 Q27 68 20 58 Z" fill="#f97316"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Kunda<span>One</span></h1>
+          <small id="headerTimeLine">Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.</small>
+        </div>
+      </div>
+      <div class="hdr-btns">
+        <button type="button" class="btn btn-sm btn-accent" onclick="openModal('adInquiryModal')">📢 Ad ತಂದುಕೊಡಿ</button>
+        <button type="button" class="btn btn-sm btn-blue" onclick="openAccountModal('orders')">👤 Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="ad-carousel">
+      <div class="ad-slides" id="adSlidesTrack"></div>
+      <div class="ad-dots" id="adDotsBox"></div>
     </div>
 
-    <label>ಜಾಹೀರಾತು ತಂದ ನಿಮ್ಮ ಹೆಸರು / ಮೊಬೈಲ್ *</label>
-    <input type="text" id="adRef" placeholder="ಉದಾ: ಕಿರಣ್ - 9845012345">
+    <div class="card">
+      <label>📍 ನಿಮ್ಮ ಡೆಲಿವರಿ / ಸೇವಾ ಝೋನ್ (Zone)</label>
+      <select id="zoneSelect" onchange="renderCatalog();"></select>
+      <input type="text" id="searchInput" placeholder="🔍 ಮೀನು, ಚಿಕನ್, ದಿನಸಿ, ಹಣ್ಣು, ಫ್ಯಾನ್/ಟ್ಯಾಪ್ ಸೇವೆ ಹುಡುಕಿ..." oninput="renderCatalog()" style="margin-top:10px;">
+    </div>
 
-    <label>ಅಂಗಡಿ / ಸಂಸ್ಥೆಯ ಹೆಸರು *</label>
-    <input type="text" id="adBiz" placeholder="ಉದಾ: ಕುಂದಾಪುರ ಜ್ಯುವೆಲರಿ">
+    <div class="cat-grid" id="catGridBox"></div>
 
-    <label>ಜಾಹೀರಾತು ವಿವರ / Image ಅಥವಾ Video ಲಿಂಕ್</label>
-    <input type="text" id="adOffer" placeholder="ಉದಾ: Image/Video Ad - 15 ದಿನ">
+    <h2 id="catHeading" style="font-size:1.05rem; margin-bottom:10px;">ಇವತ್ತಿನ ತಾಜಾ ಮೀನು</h2>
+    <div id="catalogList"></div>
+  </div>
 
-    <label>ಸಂಪರ್ಕ ಮೊಬೈಲ್ (10 ಅಂಕಿ) *</label>
-    <input type="tel" id="adPhone" maxlength="10" placeholder="9876543210">
+  <div class="cart-float" id="cartBar">
+    <div>
+      <strong id="cartSummaryText">0 Items</strong><br>
+      <span id="cartPayText" style="color:#fdba74; font-weight:900; font-size:1rem;">₹0</span>
+    </div>
+    <button type="button" class="btn btn-accent" onclick="openCartModal()">View Cart & Bill ➔</button>
+  </div>
+</div>
 
-    <button type="button" id="submitAdBtn" class="btn btn-orange" style="width:100%; margin-top:14px;" onclick="submitAdInquiry()">✅ Submit & Send to WhatsApp</button>
+<div class="modal" id="accountModal">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>👤 KundaOne — ಖಾತೆ</h3>
+      <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('accountModal')">✕</button>
+    </div>
+
+    <div class="acc-tabs">
+      <button type="button" class="acc-tab active" id="atab-orders" onclick="switchAccountTab('orders')">📦 Orders & OTP</button>
+      <button type="button" class="acc-tab" id="atab-earnings" onclick="switchAccountTab('earnings')">💰 Earnings & Withdraw</button>
+      <button type="button" class="acc-tab" id="atab-refer" onclick="switchAccountTab('refer')">🎁 Refer & Earn</button>
+      <button type="button" class="acc-tab" id="atab-share" onclick="switchAccountTab('share')">📤 Share & Help</button>
+    </div>
+
+    <div id="apane-orders"><div id="myOrdersHistoryBox"></div></div>
+
+    <div id="apane-earnings" style="display:none;">
+      <div class="wallet-box">
+        <small>Total Available Earnings (Ad + Delivered Refer Bonus)</small>
+        <b id="walletBalanceDisplay">₹0</b>
+        <small id="walletBreakdownSub" style="margin-top:4px;">Ad: ₹0 • Refer (Delivered): ₹0 • Pending Refer: ₹0 • Used/Paid: ₹0</small>
+      </div>
+      <label>Withdraw ಮೊತ್ತ (₹) *</label>
+      <input type="number" id="wdAmount" min="1" placeholder="ಉದಾ: 200">
+      <label>ಪಾವತಿ ವಿಧಾನ (UPI ಅಥವಾ Bank Account) *</label>
+      <select id="wdMethod" onchange="toggleWdFields()">
+        <option value="UPI">📱 UPI ID (GPay / PhonePe / Paytm / BHIM)</option>
+        <option value="BANK">🏦 Bank Account (Account No + IFSC)</option>
+      </select>
+      <div id="wdUpiBox">
+        <label>ನಿಮ್ಮ UPI ID *</label>
+        <input type="text" id="wdUpiId" placeholder="ಉದಾ: ramesh@okicici ಅಥವಾ 9876543210@ybl">
+      </div>
+      <div id="wdBankBox" style="display:none;">
+        <label>ಖಾತೆದಾರರ ಹೆಸರು (Account Holder Name) *</label>
+        <input type="text" id="wdAccHolder" placeholder="ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್‌ನಲ್ಲಿರುವ ಹೆಸರು">
+        <div class="grid-2">
+          <div><label>Bank Account Number *</label><input type="text" id="wdAccNo" placeholder="Account Number"></div>
+          <div><label>IFSC Code *</label><input type="text" id="wdIfsc" placeholder="ಉದಾ: SBIN0001234"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-purple" style="width:100%; margin-top:12px;" onclick="submitWithdrawRequest()">💸 Request Withdraw</button>
+      <div id="myWithdrawListBox" style="margin-top:12px;"></div>
+    </div>
+
+    <div id="apane-refer" style="display:none;">
+      <div class="card" style="background:#fff7ed; border-color:#fdba74; margin-bottom:10px;">
+        <h4 style="font-size:1rem; color:var(--primary);">🎁 ಸ್ನೇಹಿತರನ್ನು ರೆಫರ್ ಮಾಡಿ — ಪ್ರತಿ Delivered ಆರ್ಡರ್‌ಗೆ ₹25!</h4>
+        <div class="ref-code-box">
+          <small style="color:var(--muted); font-weight:700;">ನಿಮ್ಮ Referral Code</small>
+          <b id="myRefCodeDisplay">KO-USER</b>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-success" style="flex:1;" onclick="shareReferWhatsApp()">📲 WhatsApp Refer</button>
+          <button type="button" class="btn btn-sm btn-blue" style="flex:1;" onclick="copyReferCode()">📋 Copy Code</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:0;">
+        <h4 style="font-size:0.9rem;">📋 ನಿಮ್ಮ Referral Bonus ಸ್ಥಿತಿ (₹25 / Order)</h4>
+        <div id="myReferStatusListBox" style="margin-top:8px;"></div>
+      </div>
+    </div>
+
+    <div id="apane-share" style="display:none;">
+      <div class="card" style="background:#f8fafc; border-color:#cbd5e1; text-align:center; margin-bottom:10px;">
+        <h4 style="font-size:1rem; color:var(--primary); margin-bottom:6px;">🛍️ KundaOne ಆ್ಯಪ್ ಶೇರ್ ಮಾಡಿ</h4>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-success" onclick="shareAppWhatsApp()">📲 Share on WhatsApp</button>
+          <button type="button" class="btn btn-blue" onclick="copyAppLink()">📋 Copy App Link</button>
+        </div>
+      </div>
+      <div class="card" style="text-align:center; margin-bottom:0;">
+        <h4 style="font-size:0.95rem; margin-bottom:6px;">📞 Help & Support</h4>
+        <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">Support Line: +91 ••••• ••310</p>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-success" onclick="openSupportWhatsApp()">💬 WhatsApp Help</button>
+          <button type="button" class="btn btn-sm btn-blue" onclick="copySupportNumber()">📋 Copy Help No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="adInquiryModal">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>📢 Ad ತಂದುಕೊಡಿ — Commission ಪಡೆಯಿರಿ!</h3>
+      <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('adInquiryModal')">✕</button>
+    </div>
+    <label>ಜಾಹೀರಾತು ತಂದ ನಿಮ್ಮ ಹೆಸರು / ಮೊಬೈಲ್ (Commission ಗೆ) *</label>
+    <input type="text" id="inqRefUser" placeholder="ಉದಾ: ಕಿರಣ್ - 9845012345">
+    <label>ಅಂಗಡಿ / ಬ್ಯುಸಿನೆಸ್ ಹೆಸರು *</label>
+    <input type="text" id="inqBizName" placeholder="ಉದಾ: ಕುಂದಾಪುರ ಜ್ಯುವೆಲರಿ">
+    <label>Ad ವಿವರ / Image ಅಥವಾ Video ಲಿಂಕ್</label>
+    <input type="text" id="inqOfferText" placeholder="ಉದಾ: Image/Video Ad - 15 ದಿನ">
+    <label>ಬ್ಯುಸಿನೆಸ್ ಸಂಪರ್ಕ ಮೊಬೈಲ್ ನಂಬರ್ *</label>
+    <input type="tel" id="inqPhone" maxlength="10" placeholder="9876543210">
+    <button type="button" class="btn btn-success" style="width:100%; margin-top:12px;" onclick="submitAdInquiry()">✅ Submit Ad Enquiry</button>
+  </div>
+</div>
+
+<div class="modal" id="cartModal">
+  <div class="modal-sheet">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3>🛒 Cart, Price Breakup & Delivery Location</h3>
+      <button type="button" class="btn btn-sm btn-danger" onclick="closeModal('cartModal')">✕</button>
+    </div>
+    <div id="cartLines" style="margin-top:10px;"></div>
+    <div class="coupon-header-row">
+      <label>🎟️ Coupon Code (ಐಚ್ಛಿಕ)</label>
+      <div class="coupon-tags-inline" id="availableCouponChips"></div>
+    </div>
+    <div class="coupon-row">
+      <input type="text" id="couponCodeInput" placeholder="Coupon Code ಟೈಪ್ ಮಾಡಿ">
+      <button type="button" class="btn btn-sm btn-accent" onclick="applyCouponCode()">Apply</button>
+    </div>
+    <small id="couponStatusMsg" style="color:var(--success); font-weight:700; display:block; margin-top:4px;"></small>
+    <div class="bill-table" id="billBreakup"></div>
+    <div id="serviceMaterialNote" class="service-note-box" style="display:none;">
+      ℹ️ ಗಮನಿಸಿ: ಇದು ಸೇವಾ ಶುಲ್ಕ (Labour / Service Charge) ಮಾತ್ರ. ವೈರ್, ಟ್ಯಾಪ್, ಪೈಪ್ ಮುಂತಾದ ಸಾಮಗ್ರಿಗಳ (Spare Parts) ಬೆಲೆ ಪ್ರತ್ಯೇಕವಾಗಿರುತ್ತದೆ.
+    </div>
+    <label>ನಿಮ್ಮ ಹೆಸರು *</label>
+    <input type="text" id="cName" placeholder="ಉದಾ: ರಮೇಶ್ ಶೆಟ್ಟಿ">
+    <div class="grid-2">
+      <div><label>ಮೊಬೈಲ್ ನಂಬರ್ (WhatsApp Active 10 ಅಂಕಿ) *</label><input type="tel" id="cPhone" maxlength="10" placeholder="9876543210"></div>
+      <div><label>ಮನೆ / ಕಟ್ಟಡ ವಿವರ</label><input type="text" id="cHouse" placeholder="ಉದಾ: ಮನೆ ನಂ 12"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
+      <label style="margin:0;">ಡೆಲಿವರಿ / ಸೇವಾ ವಿಳಾಸ & ಲ್ಯಾಂಡ್‌ಮಾರ್ಕ್ *</label>
+      <button type="button" class="btn btn-sm btn-blue" onclick="detectRealLocation('cart')">📍 Fetch Live GPS</button>
+    </div>
+    <textarea id="cAddr" rows="2" placeholder="ಉದಾ: ಭಾಗ್ವಾಡಿ ಜಂಕ್ಷನ್ ಹತ್ತಿರ"></textarea>
+    <small id="cartGpsStatus" style="color:var(--primary); font-weight:700; display:block; margin-top:3px;"></small>
+    <label>🎁 ಸ್ನೇಹಿತರ Referral Code (ಐಚ್ಛಿಕ — ಆರ್ಡರ್ Delivered ಆದಾಗ ₹25 Bonus)</label>
+    <input type="text" id="cFriendRefCode" placeholder="ಉದಾ: KO-1234">
+    <label>ಪಾವತಿ ವಿಧಾನ (Payment Method) *</label>
+    <div class="pay-box">
+      <label class="pay-card"><input type="radio" name="userPayMethod" value="COD" checked>💵 Cash on Delivery / Service</label>
+      <label class="pay-card"><input type="radio" name="userPayMethod" value="RAZORPAY">💳 Online (Razorpay)</label>
+    </div>
+    <label>ವಿಶೇಷ ಸೂಚನೆ / Note (ಐಚ್ಛಿಕ)</label>
+    <input type="text" id="cNote" placeholder="ಉದಾ: ಬೆಳಿಗ್ಗೆ 9 ಗಂಟೆಗೆ ಬನ್ನಿ / ಸಣ್ಣ ಪೀಸ್ ಮಾಡಿ...">
+    <div style="display:flex; gap:10px; margin-top:14px;">
+      <button type="button" class="btn btn-danger" style="flex:1;" onclick="closeModal('cartModal')">Close</button>
+      <button type="button" class="btn btn-success" style="flex:2;" onclick="submitOrder()">✅ Confirm Order</button>
+    </div>
   </div>
 </div>
 
 <script>
-  const ADMIN_WHATSAPP_NUMBER = "919108151310";
+  const _H_NUM = ["91", "9108", "151310"].join("");
 
-  const ORDERS_KEY = "kundaone_orders_v1";
-  const ADS_KEY = "kundaone_media_ads_v1";
-  const AD_INQ_KEY = "kundaone_ad_inquiries_v1";
-  const JOIN_REQ_KEY = "kundaone_join_requests_v1";
-  const JOIN_APPS_KEY = "kundaone_join_apps_v1";
-  const ZONES_KEY = "kundaone_master_zones_v1";
-  const CONFIG_KEY = "kundaone_master_config_v1";
+  const RAZORPAY_ACCOUNT_ID = "acc_T2ahvqX7PIBkZU";
+  const RAZORPAY_MERCHANT_ID = "T2ahvqX7PIBkZU";
+  const RAZORPAY_API_KEY_ID = "rzp_live_U8Q4r9KgFVCz3F";
+  const REFER_BONUS_AMOUNT = 25;
+
+  const RTDB_BASE = "https://hudkoreels-22c3d-default-rtdb.firebaseio.com/kundafresh_rtdb";
+  const ORDERS_KEY = "kundafresh_pro_orders_v1";
+  const CATALOG_KEY = "kundafresh_pro_catalog_v2";
+  const COUPONS_KEY = "kundafresh_master_coupons_v1";
+  const ADS_KEY = "kundafresh_media_ads_v1";
+  const AD_INQ_KEY = "kundafresh_ad_inquiries_v1";
+  const REFER_EARN_KEY = "kundafresh_refer_earnings_v1";
+  const WITHDRAW_KEY = "kundafresh_user_withdraws_v1";
+  const LEGACY_WITHDRAW_KEY = "kundafresh_withdraw_requests_v1";
+  const PROFILE_KEY = "kundafresh_user_profile_v1";
+  const CONFIG_KEY = "kundafresh_master_config_v1";
+  const ZONES_KEY = "kundafresh_master_zones_v1";
+  const CATS_KEY = "kundafresh_master_cats_v1";
+
+  const ZONE_HUB_COORDS = {
+    "Bagvadi - Hemmadi - Noojadi - Haklady": { lat: 13.7045, lng: 74.6820 },
+    "Kundapura - Koteshwara - Tekkatte": { lat: 13.6215, lng: 74.6915 }
+  };
+
+  const DEFAULT_COUPONS = [
+    { id: "cpn_fresh25", code: "FRESH25", type: "flat", value: 25, minOrder: 0, active: true },
+    { id: "cpn_first50", code: "FIRST50", type: "flat", value: 50, minOrder: 0, active: true }
+  ];
 
   const DEFAULT_ZONES = ["Bagvadi - Hemmadi - Noojadi - Haklady", "Kundapura - Koteshwara - Tekkatte"];
+
+  const DEFAULT_CATS = [
+    { key: "fish", icon: "🐟", label: "Fresh Fish", live: true },
+    { key: "chicken", icon: "🍗", label: "Chicken", live: true },
+    { key: "grocery", icon: "🛒", label: "Grocery", live: true },
+    { key: "fruits", icon: "🍎", label: "Fruits", live: true },
+    { key: "masala", icon: "🌶️", label: "Masala", live: true },
+    { key: "dairy", icon: "🥛", label: "Dairy Products", live: true },
+    { key: "home_products", icon: "🫙", label: "Home Products", live: true },
+    { key: "electric", icon: "⚡", label: "Electric Work", live: true },
+    { key: "plumbing", icon: "🚰", label: "Plumbing Work", live: true },
+    { key: "climber", icon: "🌴", label: "Tree Climber", live: true },
+    { key: "grass_cutting", icon: "🌿", label: "Grass Cutting", live: true },
+    { key: "bus", icon: "🚌", label: "Bus Info", live: true }
+  ];
+
   const DEFAULT_MEDIA_ADS = [
     { id: "m_ad_1", type: "image", src: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=900&q=80", fee: 1000, durationSec: 4, active: true },
     { id: "m_ad_2", type: "video", src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4", fee: 2000, durationSec: 6, active: true }
   ];
 
-  const KUNDAPURA_STORIES = [
-    {
-      badge: "01 / 04 • ಪವಿತ್ರ ಕ್ಷೇತ್ರಗಳು & ಭಕ್ತಿ",
-      title: "ಕುಂದಾಪುರದ ಪವಿತ್ರ ದೇವಸ್ಥಾನಗಳು ಮತ್ತು ಭಕ್ತಿಯ ಲಯ",
-      body: "ಶತಮಾನಗಳ ಇತಿಹಾಸ ಹೊಂದಿರುವ ಕುಂದೇಶ್ವರ ದೇವಸ್ಥಾನ, ಕೋಟೇಶ್ವರದ ಕೋಟಿಲಿಂಗೇಶ್ವರ, ಕೊಲ್ಲೂರು ಮೂಕಾಂಬಿಕಾ ಮತ್ತು ಆನೆಗುಡ್ಡೆ ಸಿದ್ಧಿವಿನಾಯಕನ ಸನ್ನಿಧಿಗಳು — ಕುಂದಾಪುರದ ಹಬ್ಬ, ಜಾತ್ರೆ ಮತ್ತು ಸಂಪ್ರದಾಯಗಳು ಇಲ್ಲಿನ ಪ್ರತಿ ಮನೆಯ ಸಂಭ್ರಮಕ್ಕೆ ಜೀವ ತುಂಬುತ್ತವೆ.",
-      places: ["🕉️ ಕುಂದೇಶ್ವರ ದೇವಸ್ಥಾನ", "🔱 ಕೋಟೇಶ್ವರ ಕೋಟಿಲಿಂಗೇಶ್ವರ", "🙏 ಕೊಲ್ಲೂರು ಮೂಕಾಂಬಿಕಾ", "🐘 ಆನೆಗುಡ್ಡೆ ಗಣಪತಿ"]
-    },
-    {
-      badge: "02 / 04 • ತೀರ, ನದಿ & ಕಡಲ ತಾಜಾತನ",
-      title: "ಸೌಪರ್ಣಿಕಾ, ವಾರಾಹಿ, ಪಂಚಗಂಗಾವಳಿ ಮತ್ತು ಅರಬ್ಬೀ ಕಡಲ ತೀರ",
-      body: "ಕಡಲ ಅಲೆಗಳು ಮತ್ತು ನದಿಗಳ ಸಂಗಮದ ನಡುವೆ ಬೆಳೆದ ಕುಂದಾಪುರ ಭಾಗದ ತಾಜಾ ಮೀನು, ಸಮುದ್ರದ ಸೊಬಗು ಮತ್ತು ಶಾಂತ ಸಂಜೆಗಳು ಇಲ್ಲಿನ ಜನರ ಬದುಕಿನ ಅವಿಭಾಜ್ಯ ಅಂಗ. ಬೆಳಗಿನ ತಾಜಾತನ ನೇರವಾಗಿ ನಿಮ್ಮ ಮನೆಗೆ ತಲುಪುವಂತಿರಬೇಕು ಎಂಬುದೇ KundaOne ಆಶಯ.",
-      places: ["🌊 ಕುಂದಾಪುರ ಕಡಲ ತೀರ", "🚣 ಪಂಚಗಂಗಾವಳಿ ನದಿ", "🌅 ಮರವಂತೆ & ಕೋಡಿ", "🐟 ತಾಜಾ ಕಡಲ ಮೀನು"]
-    },
-    {
-      badge: "03 / 04 • ಸುತ್ತಮುತ್ತಲ ಊರುಗಳು & ಹಸಿರು",
-      title: "ಬಗ್ವಾಡಿ, ಹೆಮ್ಮಾಡಿ, ಹಕ್ಲಾಡಿ, ನೂಜಾಡಿ — ಹಸಿರು ತೋಟಗಳ ಊರುಗಳು",
-      body: "ಹೈವೇ ಪಕ್ಕದ ಪೇಟೆಗಳಿಂದ ಹಿಡಿದು ಒಳನಾಡಿನ ತೆಂಗು, ಅಡಿಕೆ, ಭತ್ತದ ಗದ್ದೆಗಳ ನಡುವಿನ ಊರುಗಳವರೆಗೆ — ಬಗ್ವಾಡಿ, ಹೆಮ್ಮಾಡಿ, ಹಕ್ಲಾಡಿ, ನೂಜಾಡಿ, ತೆಕ್ಕಟ್ಟೆ ಮುಂತಾದ ಪ್ರದೇಶಗಳ ಜನರ ದೈನಂದಿನ ಅಗತ್ಯಗಳನ್ನು ವೇಗವಾಗಿ ಪೂರೈಸಲು KundaOne ಸದಾ ಸಿದ್ಧ.",
-      places: ["🌴 ಬಗ್ವಾಡಿ & ಹೆಮ್ಮಾಡಿ", "🌿 ಹಕ್ಲಾಡಿ & ನೂಜಾಡಿ", "🛣️ ಕೋಟೇಶ್ವರ & ತೆಕ್ಕಟ್ಟೆ", "🌾 ಹಸಿರು ಗ್ರಾಮೀಣ ಲಯ"]
-    },
-    {
-      badge: "04 / 04 • ದೈನಂದಿನ ಬದುಕಿನ ವಿಶ್ವಾಸಾರ್ಹ ಸಂಗಾತಿ",
-      title: "ಪ್ರತಿ ದಿನದ ಅಗತ್ಯಕ್ಕೆ ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿರುವ ನಂಬಿಕೆಯ ಆ್ಯಪ್",
-      body: "ಇಂದು ತಾಜಾ ಮೀನು ಅಥವಾ ಚಿಕನ್, ನಾಳೆ ದಿನಸಿ ಅಥವಾ ಹಣ್ಣು, ಮತ್ತೊಂದು ದಿನ ಎಲೆಕ್ಟ್ರಿಕಲ್, ಪ್ಲಂಬಿಂಗ್ ಅಥವಾ ತೆಂಗಿನ ಮರ ಹತ್ತುವ ಸೇವೆ — ನಿಮ್ಮ ಮನೆಯ ಪ್ರತಿ ಅಗತ್ಯಕ್ಕೂ ತಕ್ಷಣ ಸ್ಪಂದಿಸುವ ವೇದಿಕೆಯಾಗಿ KundaOne ಅನ್ನು ಸದಾ ಜೊತೆಗಿಟ್ಟುಕೊಳ್ಳಿ.",
-      places: ["🐟 Fish & Chicken", "🛒 Grocery & Dairy", "🔧 Electric & Plumbing", "🌴 Tree & Grass Care"]
-    }
+  const Z1 = "Bagvadi - Hemmadi - Noojadi - Haklady";
+  const Z2 = "Kundapura - Koteshwara - Tekkatte";
+
+  const DEFAULT_CATALOG = [
+    { id: "z1_f1", zone: Z1, shopId: "SHOP_FISH_Z1", cat: "fish", name: "ಬಂಗುಡೆ (Bangude)", pricePer500g: 120, inStock: true, img: "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_f2", zone: Z1, shopId: "SHOP_FISH_Z1", cat: "fish", name: "ಅಂಜಲ್ (Anjal / Seer)", pricePer500g: 480, inStock: true, img: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_c1", zone: Z1, shopId: "SHOP_CHICKEN_Z1", cat: "chicken", name: "ಬ್ರಾಯ್ಲರ್ ಚಿಕನ್ (Broiler)", pricePer500g: 115, inStock: true, img: "https://images.unsplash.com/photo-1604503468506-a8da13d82571?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_g1", zone: Z1, shopId: "SHOP_GROCERY_Z1", cat: "grocery", name: "ಕುಚಲಕ್ಕಿ (Boiled Rice)", pricePer500g: 35, inStock: true, img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_fr1", zone: Z1, shopId: "SHOP_FRUITS_Z1", cat: "fruits", name: "ಬಾಳೆಹಣ್ಣು (Banana)", pricePer500g: 40, inStock: true, img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_m1", zone: Z1, shopId: "SHOP_MASALA_Z1", cat: "masala", name: "ಮೀನು ಸಾರಿನ ಮಸಾಲೆ (Fish Masala)", pricePer500g: 160, inStock: true, img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_d1", zone: Z1, shopId: "SHOP_DAIRY_Z1", cat: "dairy", name: "ತಾಜಾ ಹಾಲು (Fresh Milk)", pricePer500g: 24, inStock: true, img: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_h1", zone: Z1, shopId: "SHOP_HOME_Z1", cat: "home_products", name: "ಮಾವಿನ ಉಪ್ಪಿನಕಾಯಿ (Mango Pickle)", pricePer500g: 120, inStock: true, img: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=300&q=75" },
+    { id: "z1_e1", zone: Z1, shopId: "SHOP_ELEC_Z1", cat: "electric", name: "Fan Fitting", pricePer500g: 150, inStock: true, img: "" },
+    { id: "z1_e2", zone: Z1, shopId: "SHOP_ELEC_Z1", cat: "electric", name: "Holder & Tube Light Fitting", pricePer500g: 100, inStock: true, img: "" },
+    { id: "z1_p1", zone: Z1, shopId: "SHOP_PLUMB_Z1", cat: "plumbing", name: "Tap & Wash Basin Fitting", pricePer500g: 180, inStock: true, img: "" },
+    { id: "z1_cl1", zone: Z1, shopId: "SHOP_CLIMB_Z1", cat: "climber", name: "ತೆಂಗಿನ ಮರ (Coconut Tree)", pricePer500g: 60, inStock: true, img: "" },
+    { id: "z1_gr1", zone: Z1, shopId: "SHOP_GRASS_Z1", cat: "grass_cutting", name: "Grass Cutting (Per Hour)", pricePer500g: 250, inStock: true, img: "" },
+    { id: "z1_b1", zone: Z1, shopId: "SHOP_BUS_Z1", cat: "bus", name: "ಬಗ್ವಾಡಿ → ಕುಂದಾಪುರ ಬಸ್ ಸಮಯ", pricePer500g: 0, inStock: true, busInfo: "07:15 AM, 08:30 AM, 10:00 AM, 01:15 PM, 04:45 PM, 06:30 PM" }
   ];
 
-  const INFO_PAGES = {
-    about: {
-      title: "About KundaOne",
-      html: `
-        <p><strong>KundaOne</strong> connects households across Kundapura and surrounding localities with fresh daily essentials, home and farm services, local merchants, delivery partners, and advertisers.</p>
-        <h4>Core Offerings</h4>
-        <ul>
-          <li>Fresh fish, chicken, groceries, fruits, and daily dairy items.</li>
-          <li>Electrical, plumbing, coconut tree climbing, grass cutting, and local utility support.</li>
-          <li>Onboarding opportunities for Shop Owners, Delivery Partners, and local advertisers.</li>
-        </ul>
-      `
-    },
-    terms: {
-      title: "Terms & Conditions",
-      html: `
-        <h4>Platform Terms</h4>
-        <ul>
-          <li>Users, merchants, delivery partners, and advertisers must provide accurate contact, location, and business details when submitting requests.</li>
-          <li>Product availability, service fulfillment, and turnaround times depend on daily local supply, weather conditions, and service zone coverage.</li>
-          <li>Shop Owner and Delivery Boy applicants must submit valid identification and required business or vehicle documents for verification.</li>
-          <li>Promotional and advertisement inquiries are subject to review and applicable guidelines.</li>
-        </ul>
-      `
-    },
-    privacy: {
-      title: "Privacy Policy",
-      html: `
-        <h4>Data &amp; Privacy</h4>
-        <ul>
-          <li>Information entered in Join Us or Advertise With Us forms is used solely to coordinate your request and communicate with you.</li>
-          <li>When you choose to submit an application or advertisement inquiry, the details are routed directly to our official WhatsApp contact for follow-up.</li>
-          <li>We do not sell personal contact details to unauthorized third parties.</li>
-        </ul>
-      `
-    },
-    refund: {
-      title: "Refund & Support",
-      html: `
-        <h4>Customer &amp; Partner Support</h4>
-        <p>For questions regarding orders, advertisements, partner onboarding, or payment follow-ups, reach out directly through our support channels:</p>
-        <ul>
-          <li><strong>WhatsApp &amp; Phone:</strong> +91 9108151310</li>
-          <li><strong>Service Area:</strong> Kundapura, Bagvadi, Hemmadi, Koteshwara, and nearby regions.</li>
-        </ul>
-      `
-    }
+  const DEFAULT_CONFIG = {
+    headerTagline: "Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.",
+    profitMode: "fixed", fixedProfitPerItem: 25, commissionPct: 15,
+    deliveryCharge: 25, serviceVisitCharge: 50, freeDeliveryAbove: 499, packingCharge: 15, extraAddonCharge: 10, extraAddonLabel: "Ice Box & Hygienic Add-on"
   };
 
-  let storyIndex = 0;
-  let storyTimer = null;
-  let adIndex = 0;
+  let isAppUnlocked = false;
+  let gateOtpVerified = false;
+  let activeCat = "fish";
+  let cart = [];
+  let appliedCoupon = null;
+  let adSlideIndex = 0;
   let adTimer = null;
+  let lastSnapshot = "";
+  let detectedGpsCoords = null;
+  let pendingGateOtp = "";
+  let pendingGatePhone = "";
+
+  const WEIGHT_CATS = ["fish", "chicken", "grocery", "fruits", "masala"];
+  const PACKET_CATS = ["dairy", "home_products"];
+  const SERVICE_CATS = ["electric", "plumbing", "climber", "grass_cutting"];
+  const CUT_CATS = ["fish", "chicken"];
+
+  function isWeightBasedCat(catKey) { return WEIGHT_CATS.includes(catKey); }
+  function isPacketCat(catKey) { return PACKET_CATS.includes(catKey); }
+  function isServiceCat(catKey) { return SERVICE_CATS.includes(catKey); }
+  function isCutPieceCat(catKey) { return CUT_CATS.includes(catKey); }
+
+  function safeNum(v, fallback = 0) {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function isSafeUrl(u) {
+    return /^https?:\/\//i.test(String(u || "").trim());
+  }
+
+  function isValidRealPhone(v) {
+    const p = String(v || "").replace(/\D/g, "").trim();
+    if (!/^[6-9][0-9]{9}$/.test(p)) return false;
+    if (/^(\d)\1{9}$/.test(p)) return false;
+    if (p === "1234567890" || p === "9876543210") return false;
+    return true;
+  }
+
+  function openSupportWhatsApp() {
+    const url = "https://wa.me/" + _H_NUM + "?text=" + encodeURIComponent("KundaOne Support");
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function copySupportNumber() {
+    const raw10 = _H_NUM.slice(-10);
+    if (navigator.clipboard) navigator.clipboard.writeText(raw10).catch(() => {});
+    toast("Support Number Copy ಆಗಿದೆ.");
+  }
+
+  function sendGateOtp() {
+    const phoneInput = document.getElementById("gatePhone");
+    const phone = (phoneInput ? phoneInput.value : "").replace(/\D/g, "").trim();
+    if (phoneInput) phoneInput.value = phone;
+
+    if (!isValidRealPhone(phone)) {
+      toast("⚠️ ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const otp = String(Math.floor(1000 + Math.random() * 9000));
+    pendingGateOtp = otp;
+    pendingGatePhone = phone;
+
+    const msgText = `KundaOne OTP: ${otp} — Enter this OTP to register.`;
+    const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(msgText)}`;
+
+    const waRow = document.getElementById("gateWaLaunchRow");
+    const waBtn = document.getElementById("gateWaLinkBtn");
+    const verifyBox = document.getElementById("gateOtpVerifyBox");
+    const otpInp = document.getElementById("gateOtpInput");
+
+    if (waBtn) waBtn.href = waUrl;
+    if (waRow) waRow.style.display = "block";
+    if (verifyBox) verifyBox.style.display = "block";
+    if (otpInp) {
+      otpInp.value = "";
+      otpInp.focus();
+    }
+
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+    toast("📲 WhatsApp ನಲ್ಲಿ OTP ಮೆಸೇಜ್ ಕಳುಹಿಸಲಾಗಿದೆ — OTP ನೋಡಿ ಇಲ್ಲಿ ಹಾಕಿ.");
+  }
+
+  function verifyGateOtp() {
+    const phone = (document.getElementById("gatePhone").value || "").replace(/\D/g, "").trim();
+    const entered = (document.getElementById("gateOtpInput").value || "").replace(/\D/g, "").trim();
+
+    if (!isValidRealPhone(phone)) {
+      toast("ಮೊದಲು ಸರಿಯಾದ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ಹಾಕಿ.");
+      return;
+    }
+    if (!pendingGateOtp || entered !== pendingGateOtp || phone !== pendingGatePhone) {
+      toast("❌ ತಪ್ಪಾದ OTP! WhatsApp ನಲ್ಲಿ ಬಂದ ಸರಿಯಾದ 4-ಅಂಕಿಯ OTP ಹಾಕಿ.");
+      return;
+    }
+
+    gateOtpVerified = true;
+    const badge = document.getElementById("gateOtpBadge");
+    badge.textContent = `✅ OTP Verified (+91 ${phone})`;
+    badge.classList.add("verified");
+    document.getElementById("gateRegisterForm").style.display = "block";
+    toast("✅ OTP Verified! ಈಗ Register ವಿವರ ಭರ್ತಿ ಮಾಡಿ.");
+  }
+
+  function completeGateRegistration() {
+    const phone = (document.getElementById("gatePhone").value || "").replace(/\D/g, "").trim();
+    const name = (document.getElementById("gateName").value || "").trim();
+    const house = (document.getElementById("gateHouse").value || "").trim();
+    const addr = (document.getElementById("gateAddr").value || "").trim();
+
+    if (!gateOtpVerified || phone !== pendingGatePhone) {
+      toast("ಮೊದಲು Send OTP ಒತ್ತಿ OTP Verify ಮಾಡಿ.");
+      return;
+    }
+    if (!isValidRealPhone(phone) || !name || !addr) {
+      toast("ಹೆಸರು, ಮೊಬೈಲ್ ನಂಬರ್ ಮತ್ತು ವಿಳಾಸ / Landmark ಭರ್ತಿ ಮಾಡಿ.");
+      return;
+    }
+
+    const lat = detectedGpsCoords ? detectedGpsCoords.lat : "";
+    const lng = detectedGpsCoords ? detectedGpsCoords.lng : "";
+    const refCode = "KO-" + phone.slice(-4);
+    const profileObj = { name, phone, house, addr, lat, lng, refCode, otpVerified: true };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profileObj));
+
+    isAppUnlocked = true;
+    document.getElementById("appGateScreen").style.display = "none";
+    document.getElementById("mainAppShell").style.display = "block";
+    renderMediaAdSlider();
+    renderCatalog();
+    toast("✅ Registration ಪೂರ್ಣಗೊಂಡಿದೆ! KundaOne Full App ತೆರೆದಿದೆ.");
+  }
+
+  function sendWhatsAppOrderConfirmation(orderObj) {
+    const cleanPhone = String(orderObj.phone || "").replace(/\D/g, "").slice(-10);
+    if (!isValidRealPhone(cleanPhone)) return;
+    const msgBody =
+      `KundaOne Order #${orderObj.id} | ${orderObj.name} | Total: ₹${orderObj.total} (${orderObj.paymentMethod}) | Delivery OTP: ${orderObj.deliveryOtp}`;
+    window.open(`https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msgBody)}`, "_blank", "noopener,noreferrer");
+  }
+
+  function resendOrderWhatsApp(orderId) {
+    const ord = getOrders().find(o => o && o.id === orderId);
+    if (!ord) { toast("Order ವಿವರ ಸಿಗಲಿಲ್ಲ."); return; }
+    sendWhatsAppOrderConfirmation(ord);
+    toast(`📲 #${orderId} WhatsApp Confirmation ತೆರೆದಿದೆ.`);
+  }
+
+  function generateDeliveryOtp() {
+    return String(Math.floor(1000 + Math.random() * 9000));
+  }
+
+  function getOrderOtp(order) {
+    if (order && order.deliveryOtp) return String(order.deliveryOtp).trim();
+    const idDigits = String(order?.id || "").replace(/\D/g, "");
+    if (idDigits.length >= 4) return idDigits.slice(-4);
+    const seed = Array.from(String(order?.id || "1000")).reduce((s, ch) => s + ch.charCodeAt(0), 0);
+    return String(1000 + (seed % 9000));
+  }
+
+  function computeZoneDistanceKm(zone, coords) {
+    if (!coords || typeof coords.lat !== "number" || typeof coords.lng !== "number") return 3.5;
+    const hub = ZONE_HUB_COORDS[zone] || ZONE_HUB_COORDS[Z1];
+    const R = 6371;
+    const toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(coords.lat - hub.lat);
+    const dLng = toRad(coords.lng - hub.lng);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(hub.lat)) * Math.cos(toRad(coords.lat)) *
+      Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    const dist = 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return Number(Math.min(25, Math.max(1.2, dist + 1.1)).toFixed(1));
+  }
+
+  function formatWeightLabel(packs) {
+    const p = Math.max(1, safeNum(packs, 1));
+    const grams = p * 500;
+    if (grams >= 1000) {
+      const kg = grams / 1000;
+      return `${Number.isInteger(kg) ? kg : kg.toFixed(1)} kg (${p})`;
+    }
+    return `${grams}g (${p})`;
+  }
+
+  function getUnitShortSuffix(catKey) {
+    if (isWeightBasedCat(catKey)) return "/ 500g";
+    if (isPacketCat(catKey)) return "/ Packet";
+    if (catKey === "climber") return "/ ಮರ";
+    if (catKey === "grass_cutting") return "/ Hr";
+    return "/ Service";
+  }
+
+  function normalizeCatsList(rawCats) {
+    const arr = Array.isArray(rawCats) ? rawCats.filter(Boolean) : [];
+    const expanded = [];
+    arr.forEach(c => {
+      if (c.key === "electric_plumb" || /electric\s*\/\s*plumb/i.test(c.label || "")) {
+        if (!expanded.some(x => x.key === "electric")) {
+          expanded.push({ key: "electric", icon: "⚡", label: "Electric Work", live: c.live !== false });
+        }
+        if (!expanded.some(x => x.key === "plumbing")) {
+          expanded.push({ key: "plumbing", icon: "🚰", label: "Plumbing Work", live: c.live !== false });
+        }
+      } else {
+        expanded.push({ ...c });
+      }
+    });
+    DEFAULT_CATS.forEach(dc => {
+      if (!expanded.some(x => x.key === dc.key)) {
+        expanded.push({ ...dc });
+      }
+    });
+    return expanded;
+  }
+
+  function inferItemCategory(item) {
+    const rawCat = String(item?.cat || "").toLowerCase();
+    const nm = String(item?.name || "").toLowerCase();
+    if (rawCat === "electric" || rawCat === "plumbing" || rawCat === "climber" || rawCat === "grass_cutting") {
+      if (rawCat === "electric" && /(tap|basin|sink|flush|pipe|plumb|tank\s*clean)/i.test(nm)) {
+        return "plumbing";
+      }
+      return rawCat;
+    }
+    if (rawCat === "electric_plumb") {
+      return /(tap|basin|sink|flush|pipe|plumb|tank\s*clean)/i.test(nm) ? "plumbing" : "electric";
+    }
+    return rawCat || "fish";
+  }
+
+  function isUserTyping() {
+    const el = document.activeElement;
+    if (!el) return false;
+    return ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName);
+  }
 
   function toast(msg) {
     const el = document.getElementById("toast");
+    if (!el) return;
     el.textContent = msg;
     el.style.display = "block";
-    clearTimeout(window._toastT);
-    window._toastT = setTimeout(() => { el.style.display = "none"; }, 2400);
+    clearTimeout(window._tt);
+    window._tt = setTimeout(() => { el.style.display = "none"; }, 2800);
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  function openInfoModal(key) {
-    const page = INFO_PAGES[key];
-    if (!page) return;
-    document.getElementById("infoModalTitle").textContent = page.title;
-    document.getElementById("infoModalBody").innerHTML = page.html;
-    openModal("infoModal");
-  }
-
-  function openWhatsAppDirect(text) {
-    const url = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
-  }
-
-  function getZones() {
+  async function rtdbPut(path, val) {
     try {
-      const a = JSON.parse(localStorage.getItem(ZONES_KEY) || "[]");
-      return Array.isArray(a) && a.length ? a : [...DEFAULT_ZONES];
-    } catch (e) { return [...DEFAULT_ZONES]; }
-  }
-
-  function populateJoinZoneDropdown() {
-    const sel = document.getElementById("joinZoneSelect");
-    const zones = getZones();
-    sel.innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
-  }
-
-  function openJoinModal() {
-    populateJoinZoneDropdown();
-    toggleJoinRoleFields();
-    document.getElementById("afterJoinWaBox").style.display = "none";
-    openModal("joinModal");
-  }
-
-  function toggleJoinRoleFields() {
-    const role = document.getElementById("joinRoleSelect").value;
-    document.getElementById("ownerExtraFields").style.display = role === "shop_owner" ? "block" : "none";
-    document.getElementById("riderExtraFields").style.display = role === "delivery_boy" ? "block" : "none";
-    document.getElementById("docRequirementHint").innerHTML = role === "shop_owner"
-      ? `<b>📎 ವೆರಿಫಿಕೇಶನ್ ಡಾಕ್ಯುಮೆಂಟ್ ಸೂಚನೆ:</b> ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ ತಕ್ಷಣ ನಿಮ್ಮ <strong>ಗುರುತು ಚೀಟಿ (ID)</strong> ಮತ್ತು <strong>ಅಂಗಡಿ ಫೋಟೋ / ಬ್ಯುಸಿನೆಸ್ ವಿವರ</strong>ವನ್ನು <strong>WhatsApp</strong> ಮೂಲಕ ಕಳುಹಿಸಿ.`
-      : `<b>📎 ವೆರಿಫಿಕೇಶನ್ ಡಾಕ್ಯುಮೆಂಟ್ ಸೂಚನೆ:</b> ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ ತಕ್ಷಣ ನಿಮ್ಮ <strong>ಗುರುತು ಚೀಟಿ (ID)</strong>, <strong>Driving License</strong> ಮತ್ತು <strong>Rider Photo</strong>ವನ್ನು <strong>WhatsApp</strong> ಮೂಲಕ ಕಳುಹಿಸಿ.`;
-  }
-
-  function renderStory() {
-    const s = KUNDAPURA_STORIES[storyIndex % KUNDAPURA_STORIES.length];
-    document.getElementById("storyBadge").textContent = s.badge;
-    document.getElementById("storyTitle").textContent = s.title;
-    document.getElementById("storyBody").textContent = s.body;
-    document.getElementById("storyPlaces").innerHTML = s.places.map(p => `<span class="place-pill">${esc(p)}</span>`).join("");
-    document.getElementById("storyProgress").innerHTML = KUNDAPURA_STORIES
-      .map((_, i) => `<div class="prog-bar ${i === storyIndex ? "active" : ""}" onclick="goStory(${i})"></div>`)
-      .join("");
-
-    clearTimeout(storyTimer);
-    storyTimer = setTimeout(() => {
-      storyIndex = (storyIndex + 1) % KUNDAPURA_STORIES.length;
-      renderStory();
-    }, 5500);
-  }
-
-  function goStory(i) { storyIndex = i; renderStory(); }
-  function nextStory() { storyIndex = (storyIndex + 1) % KUNDAPURA_STORIES.length; renderStory(); }
-  function prevStory() { storyIndex = (storyIndex - 1 + KUNDAPURA_STORIES.length) % KUNDAPURA_STORIES.length; renderStory(); }
-
-  function applyConfig() {
-    try {
-      const cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}");
-      if (cfg.headerTagline) document.getElementById("headerTagline").textContent = cfg.headerTagline;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      await fetch(`${RTDB_BASE}/${path}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(val),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
     } catch (e) {}
   }
 
-  function getActiveAds() {
-    const raw = localStorage.getItem(ADS_KEY);
-    if (!raw) return DEFAULT_MEDIA_ADS.filter(a => a.active);
+  async function rtdbGet(path) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      const res = await fetch(`${RTDB_BASE}/${path}.json`, { signal: controller.signal });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (e) { return null; }
+  }
+
+  function mergeById(localArr, cloudArr, keyField = "id") {
+    const map = new Map();
+    if (Array.isArray(cloudArr)) {
+      cloudArr.forEach(item => {
+        if (item && typeof item === "object") {
+          map.set(item[keyField] || JSON.stringify(item), item);
+        }
+      });
+    }
+    if (Array.isArray(localArr)) {
+      localArr.forEach(item => {
+        if (item && typeof item === "object") {
+          const k = item[keyField] || JSON.stringify(item);
+          map.set(k, { ...(map.get(k) || {}), ...item });
+        }
+      });
+    }
+    return Array.from(map.values());
+  }
+
+  async function pullCustomerCloud() {
+    if (!isAppUnlocked || isUserTyping()) return;
+    const [orders, catalog, coupons, ads, zones, cats, config, refEarn] = await Promise.all([
+      rtdbGet("orders"), rtdbGet("catalog"), rtdbGet("coupons"), rtdbGet("ads"),
+      rtdbGet("zones"), rtdbGet("cats"), rtdbGet("config"), rtdbGet("refer_earnings")
+    ]);
+    if (Array.isArray(orders)) localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    if (Array.isArray(catalog) && catalog.length) {
+      const normCat = catalog.map(it => it ? ({ ...it, cat: inferItemCategory(it) }) : it);
+      localStorage.setItem(CATALOG_KEY, JSON.stringify(normCat));
+    }
+    if (Array.isArray(coupons)) localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
+    if (Array.isArray(ads)) localStorage.setItem(ADS_KEY, JSON.stringify(ads));
+    if (Array.isArray(zones) && zones.length) localStorage.setItem(ZONES_KEY, JSON.stringify(zones));
+    if (Array.isArray(cats) && cats.length) {
+      const normCats = normalizeCatsList(cats);
+      localStorage.setItem(CATS_KEY, JSON.stringify(normCats));
+      rtdbPut("cats", normCats);
+    }
+    if (config && typeof config === "object") localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    if (Array.isArray(refEarn)) localStorage.setItem(REFER_EARN_KEY, JSON.stringify(refEarn));
+
+    syncReferralsWithOrders();
+
+    const snap = JSON.stringify({ orders, catalog, coupons, ads, zones, cats, config, refEarn });
+    if (snap !== lastSnapshot) {
+      lastSnapshot = snap;
+      applyHeaderTagline();
+      renderZones();
+      renderCats();
+      renderCatalog();
+      renderAvailableCouponChips();
+      if (document.getElementById("cartModal")?.classList.contains("open")) renderCartModal();
+      if (document.getElementById("accountModal")?.classList.contains("open")) {
+        renderMyOrdersHistory();
+        renderWalletAndWithdraws();
+        renderMyReferStatus();
+      }
+    }
+  }
+
+  function getConfig() {
+    try { return { ...DEFAULT_CONFIG, ...JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}") }; } catch (e) { return { ...DEFAULT_CONFIG }; }
+  }
+
+  function applyHeaderTagline() {
+    const cfg = getConfig();
+    const el = document.getElementById("headerTimeLine");
+    if (!el) return;
+    const txt = String(cfg.headerTagline || "").trim() || "Everything You Need. One App. • ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.";
+    el.textContent = txt;
+    el.style.display = "block";
+  }
+
+  function getZones() {
+    const raw = localStorage.getItem(ZONES_KEY);
+    if (!raw) { localStorage.setItem(ZONES_KEY, JSON.stringify(DEFAULT_ZONES)); return [...DEFAULT_ZONES]; }
+    try { const a = JSON.parse(raw); return Array.isArray(a) && a.length ? a : [...DEFAULT_ZONES]; } catch (e) { return [...DEFAULT_ZONES]; }
+  }
+
+  function getCats() {
+    const raw = localStorage.getItem(CATS_KEY);
+    if (!raw) {
+      const norm = normalizeCatsList(DEFAULT_CATS);
+      localStorage.setItem(CATS_KEY, JSON.stringify(norm));
+      return norm;
+    }
+    try {
+      const norm = normalizeCatsList(JSON.parse(raw));
+      return norm.length ? norm : normalizeCatsList(DEFAULT_CATS);
+    } catch (e) { return normalizeCatsList(DEFAULT_CATS); }
+  }
+
+  function getCatalog() {
+    const raw = localStorage.getItem(CATALOG_KEY);
+    if (!raw) { localStorage.setItem(CATALOG_KEY, JSON.stringify(DEFAULT_CATALOG)); return [...DEFAULT_CATALOG]; }
     try {
       const a = JSON.parse(raw);
-      return Array.isArray(a) ? a.filter(x => x.active !== false) : DEFAULT_MEDIA_ADS;
-    } catch (e) { return DEFAULT_MEDIA_ADS; }
+      return Array.isArray(a) ? a.map(it => it ? ({ ...it, cat: inferItemCategory(it) }) : it) : [...DEFAULT_CATALOG];
+    } catch (e) { return [...DEFAULT_CATALOG]; }
   }
 
-  function playCurrentVideo(ads, idx) {
-    const track = document.getElementById("adSlidesTrack");
-    const videos = track.querySelectorAll("video");
-    videos.forEach(v => { v.pause(); v.currentTime = 0; });
-    if (ads[idx] && ads[idx].type === "video" && videos[idx]) {
-      videos[idx].play().catch(() => {});
+  function getCoupons() {
+    const raw = localStorage.getItem(COUPONS_KEY);
+    if (!raw) { localStorage.setItem(COUPONS_KEY, JSON.stringify(DEFAULT_COUPONS)); return [...DEFAULT_COUPONS]; }
+    try { const a = JSON.parse(raw); return Array.isArray(a) ? a : [...DEFAULT_COUPONS]; } catch (e) { return [...DEFAULT_COUPONS]; }
+  }
+
+  function getOrders() {
+    try { const a = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+
+  function getProfile() {
+    try { return JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}"); } catch (e) { return {}; }
+  }
+
+  function getOrCreateUserRefCode() {
+    const p = getProfile();
+    if (p.refCode) return p.refCode;
+    const digits = (p.phone || "").replace(/\D/g, "");
+    const suffix = digits.length >= 4 ? digits.slice(-4) : String(Math.floor(1000 + Math.random() * 9000));
+    return "KO-" + suffix;
+  }
+
+  function getReferEarnings() {
+    try { const a = JSON.parse(localStorage.getItem(REFER_EARN_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+  }
+
+  function saveReferEarnings(arr) {
+    localStorage.setItem(REFER_EARN_KEY, JSON.stringify(arr));
+    rtdbPut("refer_earnings", arr);
+  }
+
+  function syncReferralsWithOrders() {
+    const orders = getOrders();
+    const refs = getReferEarnings();
+    if (!refs.length) return;
+    let changed = false;
+
+    refs.forEach(r => {
+      if (!r || !r.orderId) return;
+      const ord = orders.find(o => o && o.id === r.orderId);
+      if (!ord) return;
+      const st = String(ord.status || "").toLowerCase();
+      if (st === "delivered" || st === "completed") {
+        if (r.status !== "Earned") {
+          r.status = "Earned";
+          r.earnedAt = new Date().toLocaleString();
+          changed = true;
+        }
+      } else if (st === "cancelled" || st === "canceled" || st === "rejected") {
+        if (r.status !== "Cancelled") {
+          r.status = "Cancelled";
+          changed = true;
+        }
+      }
+    });
+
+    if (changed) saveReferEarnings(refs);
+  }
+
+  function getUserWithdraws() {
+    try {
+      const a = JSON.parse(localStorage.getItem(WITHDRAW_KEY) || "[]");
+      if (Array.isArray(a) && a.length) return a;
+      const leg = JSON.parse(localStorage.getItem(LEGACY_WITHDRAW_KEY) || "[]");
+      return Array.isArray(leg) ? leg : [];
+    } catch (e) { return []; }
+  }
+
+  function detectRealLocation(target) {
+    if (!navigator.geolocation) {
+      toast("ನಿಮ್ಮ ಬ್ರೌಸರ್ GPS ಬೆಂಬಲಿಸುವುದಿಲ್ಲ.");
+      return;
     }
+    toast("📍 ನಿಮ್ಮ ನಿಜವಾದ GPS Location ಪಡೆಯಲಾಗುತ್ತಿದೆ...");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        const lng = Number(pos.coords.longitude.toFixed(6));
+        detectedGpsCoords = { lat, lng };
+        const mapLink = `https://maps.google.com/?q=${lat},${lng}`;
+
+        if (target === "gate") {
+          document.getElementById("gateLocText").innerHTML = `GPS: ${lat}, ${lng} • <a href="${mapLink}" target="_blank" rel="noopener noreferrer">Open Map</a>`;
+          const addrBox = document.getElementById("gateAddr");
+          if (addrBox && !addrBox.value.trim()) {
+            addrBox.value = `GPS Location (${lat}, ${lng})`;
+          }
+          toast("📍 GPS Location ಸೆಟ್ ಆಗಿದೆ!");
+        } else {
+          const cAddr = document.getElementById("cAddr");
+          if (cAddr && !cAddr.value.trim()) {
+            cAddr.value = `GPS: ${lat}, ${lng}`;
+          }
+          const st = document.getElementById("cartGpsStatus");
+          if (st) st.textContent = `✓ Live GPS Attached (${lat}, ${lng})`;
+          if (document.getElementById("cartModal")?.classList.contains("open")) renderCartModal();
+          toast("📍 Live GPS Location attach ಆಗಿದೆ!");
+        }
+      },
+      () => {
+        toast("Location Permission Allow ಮಾಡಿ ಅಥವಾ ಕೈಯಿಂದ ವಿಳಾಸ ಬರೆಯಿರಿ.");
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
   }
 
-  function renderAds() {
-    const ads = getActiveAds();
-    const track = document.getElementById("adSlidesTrack");
-    const dots = document.getElementById("adDotsBox");
-    const counter = document.getElementById("adCounter");
+  function openAccountModal(tab = "orders") {
+    syncReferralsWithOrders();
+    if (document.getElementById("myRefCodeDisplay")) {
+      document.getElementById("myRefCodeDisplay").textContent = getOrCreateUserRefCode();
+    }
+    switchAccountTab(tab);
+    openModal("accountModal");
+  }
 
-    if (!ads.length) { track.innerHTML = ""; dots.innerHTML = ""; counter.textContent = "No Active Ads"; return; }
-    if (adIndex >= ads.length) adIndex = 0;
-    counter.textContent = `Ad ${adIndex + 1} / ${ads.length}`;
+  function switchAccountTab(tab) {
+    ["orders", "earnings", "refer", "share"].forEach(t => {
+      document.getElementById("apane-" + t).style.display = t === tab ? "block" : "none";
+      document.getElementById("atab-" + t).classList.toggle("active", t === tab);
+    });
+    if (tab === "orders") renderMyOrdersHistory();
+    if (tab === "earnings") renderWalletAndWithdraws();
+    if (tab === "refer") renderMyReferStatus();
+  }
 
-    track.innerHTML = ads.map(ad => {
-      const media = ad.type === "video"
-        ? `<video src="${esc(ad.src)}" autoplay muted loop playsinline></video>`
-        : `<img src="${esc(ad.src)}" alt="Ad">`;
-      return `<div class="ad-slide">${media}<span class="ad-badge">${ad.type === "video" ? "VIDEO AD" : "AD"}</span></div>`;
+  function renderMyOrdersHistory() {
+    const p = getProfile();
+    const myPhone = String(p.phone || "").replace(/\D/g, "");
+    const allOrders = getOrders().filter(Boolean);
+    const orders = myPhone
+      ? allOrders.filter(o => String(o.phone || "").replace(/\D/g, "") === myPhone)
+      : allOrders;
+
+    const box = document.getElementById("myOrdersHistoryBox");
+    if (!orders.length) {
+      box.innerHTML = "<p style='color:var(--muted); margin-top:8px;'>ಇನ್ನೂ ಯಾವುದೇ ಆರ್ಡರ್‌ಗಳಿಲ್ಲ.</p>";
+      return;
+    }
+
+    const steps = ["Pending", "Accepted", "Ready for Pickup", "Out for Delivery", "Delivered"];
+    box.innerHTML = orders.map(o => {
+      const st = o.status || "Pending";
+      const idx = steps.indexOf(st);
+      const stepText = idx >= 0 ? `Step ${idx + 1}/5: ${st}` : st;
+      const otpCode = getOrderOtp(o);
+      const isDelivered = st === "Delivered";
+      return `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <b>#${esc(o.id)} • ₹${safeNum(o.total, 0)}</b>
+            <span class="pill ${isDelivered ? "open" : ""}">${esc(stepText)}</span>
+          </div>
+          <div style="margin-top:4px;"><b>${esc(o.name)}</b> • ${esc(o.zone)}</div>
+          <small style="color:var(--muted); display:block;">${esc(o.paymentMethod || "COD")} • ${esc(o.createdAt || "")}${o.assignedRider ? ` • Rider: ${esc(o.assignedRider)}` : ""}</small>
+          <div style="margin-top:4px; font-size:0.8rem;">${(o.items || []).map(i => `${esc(i.name)} ×${safeNum(i.qty, 1)}`).join(", ")}</div>
+          ${!isDelivered ? `
+            <div class="otp-badge-box">
+              <div>
+                <span style="font-size:0.74rem; font-weight:800; color:#9a3412; display:block;">🔐 Delivery OTP:</span>
+                <button type="button" class="btn btn-sm btn-success" style="margin-top:4px;" onclick="resendOrderWhatsApp('${esc(o.id)}')">📲 Send WhatsApp Confirm</button>
+              </div>
+              <span class="otp-code-big">${esc(otpCode)}</span>
+            </div>
+          ` : `<div style="margin-top:6px; font-size:0.75rem; color:var(--success); font-weight:800;">✅ OTP Verified & Delivered ${o.deliveredAt ? "• " + esc(o.deliveredAt) : ""}</div>`}
+        </div>
+      `;
     }).join("");
+  }
 
-    dots.innerHTML = ads.map((_, i) => `<button type="button" class="ad-dot ${i === adIndex ? "active" : ""}" onclick="goAd(${i})"></button>`).join("");
-    track.style.transform = `translateX(-${adIndex * 100}%)`;
-    playCurrentVideo(ads, adIndex);
+  function getEarnedAdCommission() {
+    const p = getProfile();
+    const myPhone = (p.phone || "").trim().toLowerCase();
+    const myName = (p.name || "").trim().toLowerCase();
+    let inq = [];
+    try { inq = JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]"); } catch (e) {}
+    if (!Array.isArray(inq)) return 0;
+    return inq.filter(q => {
+      if (!q || !q.refUser) return false;
+      const ref = String(q.refUser).toLowerCase();
+      return (myPhone && ref.includes(myPhone)) || (myName && ref.includes(myName));
+    }).reduce((s, q) => s + safeNum(q.commissionEarned, 200), 0);
+  }
 
-    clearTimeout(adTimer);
-    if (ads.length > 1) {
-      const sec = Math.min(60, Math.max(2, Number(ads[adIndex]?.durationSec || 4)));
-      adTimer = setTimeout(() => { adIndex = (adIndex + 1) % ads.length; renderAds(); }, sec * 1000);
+  function getEarnedReferBonus() {
+    const myCode = getOrCreateUserRefCode().toUpperCase();
+    return getReferEarnings()
+      .filter(r => r && String(r.referrerCode || "").toUpperCase() === myCode && r.status === "Earned")
+      .reduce((s, r) => s + safeNum(r.amount, REFER_BONUS_AMOUNT), 0);
+  }
+
+  function getPendingReferBonus() {
+    const myCode = getOrCreateUserRefCode().toUpperCase();
+    return getReferEarnings()
+      .filter(r => r && String(r.referrerCode || "").toUpperCase() === myCode && (!r.status || r.status === "Pending Order Delivery"))
+      .reduce((s, r) => s + safeNum(r.amount, REFER_BONUS_AMOUNT), 0);
+  }
+
+  function getTotalWithdrawnOrPending() {
+    const list = getUserWithdraws();
+    return list.filter(w => w && w.status !== "Rejected").reduce((s, w) => s + safeNum(w.amount, 0), 0);
+  }
+
+  function toggleWdFields() {
+    const m = document.getElementById("wdMethod").value;
+    document.getElementById("wdUpiBox").style.display = m === "UPI" ? "block" : "none";
+    document.getElementById("wdBankBox").style.display = m === "BANK" ? "block" : "none";
+  }
+
+  function renderWalletAndWithdraws() {
+    syncReferralsWithOrders();
+    const adComm = getEarnedAdCommission();
+    const refEarned = getEarnedReferBonus();
+    const refPending = getPendingReferBonus();
+    const totalEarned = adComm + refEarned;
+    const blockedOrPaid = getTotalWithdrawnOrPending();
+    const available = Math.max(0, totalEarned - blockedOrPaid);
+
+    document.getElementById("walletBalanceDisplay").textContent = "₹" + available;
+    document.getElementById("walletBreakdownSub").textContent = `Ad: ₹${adComm} • Refer (Delivered): ₹${refEarned} • Pending Refer: ₹${refPending} • Used/Paid: ₹${blockedOrPaid}`;
+
+    const list = getUserWithdraws();
+    const box = document.getElementById("myWithdrawListBox");
+    if (!list.length) {
+      box.innerHTML = "<small style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Withdrawal ವಿನಂತಿಗಳಿಲ್ಲ.</small>";
+    } else {
+      box.innerHTML = list.map(w => `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>₹${safeNum(w.amount, 0)} • ${esc(w.method || "UPI")}</b>
+            <span class="pill ${w.status === "Paid" ? "open" : ""}">${esc(w.status || "Submitted")}</span>
+          </div>
+          <small style="color:var(--muted); display:block; margin-top:3px;">${esc(w.destSummary || "")} • ${esc(w.createdAt || "")}</small>
+        </div>
+      `).join("");
     }
   }
 
-  function goAd(i) { adIndex = i; renderAds(); }
+  function submitWithdrawRequest() {
+    syncReferralsWithOrders();
+    const amt = Math.round(safeNum(document.getElementById("wdAmount").value, 0));
+    const method = document.getElementById("wdMethod").value;
+    const totalEarned = getEarnedAdCommission() + getEarnedReferBonus();
+    const available = Math.max(0, totalEarned - getTotalWithdrawnOrPending());
 
-  function trackByOrderNo() {
-    const query = (document.getElementById("orderNoInput").value || "").trim().toUpperCase();
-    const box = document.getElementById("orderTrackResult");
-    if (!query) { toast("ದಯವಿಟ್ಟು Order No ನಮೂದಿಸಿ."); return; }
+    if (amt <= 0) { toast("ಸರಿಯಾದ Withdraw ಮೊತ್ತ (₹) ನಮೂದಿಸಿ."); return; }
+    if (amt > available) { toast(`Withdraw ಗೆ ಲಭ್ಯವಿರುವ ಹಣ ₹${available} ಮಾತ್ರ.`); return; }
 
-    let orders = [];
-    try { orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]"); } catch (e) {}
-    const found = orders.find(o => String(o.id || "").toUpperCase() === query);
-    box.style.display = "block";
-
-    if (!found) {
-      box.innerHTML = `<b style="color:var(--danger);">Order No "${esc(query)}" ಕಂಡುಬಂದಿಲ್ಲ.</b>`;
-      return;
+    let destSummary = "", details = {};
+    if (method === "UPI") {
+      const upiId = (document.getElementById("wdUpiId").value || "").trim();
+      if (!upiId || !upiId.includes("@")) { toast("ಸರಿಯಾದ UPI ID ನಮೂದಿಸಿ."); return; }
+      destSummary = `UPI: ${upiId}`;
+      details = { upiId };
+    } else {
+      const holder = (document.getElementById("wdAccHolder").value || "").trim();
+      const accNo = (document.getElementById("wdAccNo").value || "").trim();
+      const ifsc = (document.getElementById("wdIfsc").value || "").trim().toUpperCase();
+      if (!holder || !accNo || !ifsc) { toast("Account Holder, Account No ಮತ್ತು IFSC ಹಾಕಿ."); return; }
+      destSummary = `Bank: ${holder} (${accNo} / ${ifsc})`;
+      details = { holder, accNo, ifsc };
     }
 
-    box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <b>Order No: #${esc(found.id)}</b>
-        <span style="background:#dcfce7; color:#166534; padding:3px 10px; border-radius:999px; font-size:0.75rem; font-weight:800;">${esc(found.status || "Pending")}</span>
-      </div>
-      <div style="margin-top:6px;"><b>ಗ್ರಾಹಕ:</b> ${esc(found.name || "-")} • <b>ಮೊತ್ತ:</b> ₹${Number(found.total || 0)}</div>
-      ${found.zone ? `<div style="font-size:0.8rem; color:var(--muted); margin-top:2px;">📍 Zone: ${esc(found.zone)}</div>` : ""}
-      ${found.note ? `<div style="margin-top:6px; font-size:0.8rem; font-weight:800; color:#9a3412; background:#ffedd5; padding:4px 8px; border-radius:7px; display:inline-block;">📝 Note: ${esc(found.note)}</div>` : ""}
-    `;
-  }
-
-  function submitJoinRegistration() {
-    const role = document.getElementById("joinRoleSelect").value;
-    const zone = document.getElementById("joinZoneSelect").value;
-    const town = (document.getElementById("joinTown").value || "").trim();
-    const name = (document.getElementById("joinName").value || "").trim();
-    const phone = (document.getElementById("joinPhone").value || "").trim();
-    const shopName = (document.getElementById("joinShopName").value || "").trim();
-    const serviceType = (document.getElementById("joinServiceType").value || "").trim();
-    const shopAddr = (document.getElementById("joinShopAddr").value || "").trim();
-    const vehicle = (document.getElementById("joinVehicle").value || "").trim();
-    const licenseNo = (document.getElementById("joinLicenseNo").value || "").trim();
-
-    if (!zone || !town || !name || !/^[6-9][0-9]{9}$/.test(phone)) {
-      toast("Zone, ಊರು, ಹೆಸರು ಮತ್ತು 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.");
-      return;
-    }
-    if (role === "shop_owner" && (!shopName || !serviceType || !shopAddr)) {
-      toast("ಅಂಗಡಿ ಹೆಸರು, ವಿಭಾಗ/ಸೇವೆ ಮತ್ತು ವಿಳಾಸ ನಮೂದಿಸಿ.");
-      return;
-    }
-    if (role === "delivery_boy" && (!vehicle || !licenseNo)) {
-      toast("ವಾಹನದ ವಿವರ ಮತ್ತು ಲೈಸೆನ್ಸ್/ವಾಹನ ನಂಬರ್ ನಮೂದಿಸಿ.");
-      return;
-    }
-
-    const nowTs = Date.now();
-    const reqId = "KO-JOIN-" + Math.floor(1000 + Math.random() * 9000);
-    const newApp = {
-      id: reqId,
-      ts: nowTs,
-      role,
-      roleLabel: role === "shop_owner" ? "Shop Owner" : "Delivery Boy",
-      zone, town, name, phone,
-      shopName: role === "shop_owner" ? shopName : "",
-      serviceType: role === "shop_owner" ? serviceType : "",
-      shopAddr: role === "shop_owner" ? shopAddr : "",
-      vehicle: role === "delivery_boy" ? vehicle : "",
-      licenseNo: role === "delivery_boy" ? licenseNo : "",
-      status: "Sent via WhatsApp",
+    const p = getProfile();
+    const wdId = "WD-" + Math.floor(1000 + Math.random() * 9000);
+    const list = getUserWithdraws();
+    const entry = {
+      id: wdId,
+      userName: p.name || "Customer",
+      userPhone: p.phone || "",
+      amount: amt,
+      method,
+      destSummary,
+      details,
+      status: "Submitted",
       createdAt: new Date().toLocaleString()
     };
+    list.unshift(entry);
+    localStorage.setItem(WITHDRAW_KEY, JSON.stringify(list));
+    localStorage.setItem(LEGACY_WITHDRAW_KEY, JSON.stringify(list));
+    document.getElementById("wdAmount").value = "";
+    renderWalletAndWithdraws();
+    toast(`✓ ₹${amt} Withdrawal Request (${wdId}) ಸೇವ್ ಆಗಿದೆ!`);
+  }
 
-    let localReq = [];
-    try { localReq = JSON.parse(localStorage.getItem(JOIN_REQ_KEY) || "[]"); } catch (e) {}
-    localReq.unshift(newApp);
-    localStorage.setItem(JOIN_REQ_KEY, JSON.stringify(localReq));
-    localStorage.setItem(JOIN_APPS_KEY, JSON.stringify(localReq));
+  function renderMyReferStatus() {
+    syncReferralsWithOrders();
+    const myCode = getOrCreateUserRefCode().toUpperCase();
+    const mine = getReferEarnings().filter(r => r && String(r.referrerCode || "").toUpperCase() === myCode);
+    const box = document.getElementById("myReferStatusListBox");
+    if (!box) return;
+    if (!mine.length) {
+      box.innerHTML = "<small style='color:var(--muted);'>ಇನ್ನೂ ನಿಮ್ಮ ಕೋಡ್ ಬಳಸಿ ಯಾವುದೇ ಆರ್ಡರ್ ಆಗಿಲ್ಲ.</small>";
+      return;
+    }
+    box.innerHTML = mine.map(r => {
+      const isEarned = r.status === "Earned";
+      return `
+        <div class="order-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>+₹${safeNum(r.amount, REFER_BONUS_AMOUNT)} • Order #${esc(r.orderId)}</b>
+            <span class="pill ${isEarned ? "open" : ""}">${esc(r.status || "Pending Order Delivery")}</span>
+          </div>
+          <small style="color:var(--muted); display:block; margin-top:2px;">Friend: ${esc(r.friendName || "Customer")} • ${esc(r.createdAt || "")}</small>
+        </div>
+      `;
+    }).join("");
+  }
 
-    const waText = role === "shop_owner"
-      ? `ನಮಸ್ಕಾರ, ನಾನು KundaOne Join Us ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದೇನೆ.\nID: ${reqId}\nRole: Shop Owner\nಹೆಸರು: ${name}\nಫೋನ್: ${phone}\nZone: ${zone}\nಊರು: ${town}\nಅಂಗಡಿ: ${shopName} (${serviceType})\nವಿಳಾಸ: ${shopAddr}\n(ಗುರುತು ಚೀಟಿ ಮತ್ತು ಅಂಗಡಿ ಫೋಟೋ ಕಳುಹಿಸುತ್ತಿದ್ದೇನೆ)`
-      : `ನಮಸ್ಕಾರ, ನಾನು KundaOne Join Us ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಿದ್ದೇನೆ.\nID: ${reqId}\nRole: Delivery Boy\nಹೆಸರು: ${name}\nಫೋನ್: ${phone}\nZone: ${zone}\nಊರು: ${town}\nವಾಹನ: ${vehicle}\nDL / Vehicle No: ${licenseNo}\n(ಗುರುತು ಚೀಟಿ, Driving License ಮತ್ತು Rider Photo ಕಳುಹಿಸುತ್ತಿದ್ದೇನೆ)`;
+  function shareReferWhatsApp() {
+    const code = getOrCreateUserRefCode();
+    const txt = `🛍️ *KundaOne* ನಲ್ಲಿ ಆರ್ಡರ್ ಮಾಡಿ! Cart ನಲ್ಲಿ ನನ್ನ Referral Code *${code}* ಬಳಸಿ: ${window.location.href}`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener,noreferrer");
+  }
 
-    const waUrl = `https://wa.me/${ADMIN_WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
-    document.getElementById("waDocLink").href = waUrl;
-    document.getElementById("afterJoinMsg").textContent = `ಅರ್ಜಿ #${reqId} ಸಿದ್ಧವಾಗಿದೆ! WhatsApp ನಲ್ಲಿ ವಿವರ & ದಾಖಲೆಗಳನ್ನು ಕಳುಹಿಸಿ.`;
-    document.getElementById("afterJoinWaBox").style.display = "block";
-    toast(`ಅರ್ಜಿ #${reqId} — WhatsApp ತೆರೆಯಲಾಗುತ್ತಿದೆ!`);
-    openWhatsAppDirect(waText);
+  function copyReferCode() {
+    const code = getOrCreateUserRefCode();
+    if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
+    toast("Referral Code Copy ಆಗಿದೆ: " + code);
+  }
+
+  function shareAppWhatsApp() {
+    const txt = "🛍️ *KundaOne* — Everything You Need. One App. (ನಮ್ಮ ಊರು, ನಮ್ಮ ಆ್ಯಪ್.): " + window.location.href;
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener,noreferrer");
+  }
+
+  function copyAppLink() {
+    if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
+    toast("KundaOne App Link Copy ಆಗಿದೆ!");
   }
 
   function submitAdInquiry() {
-    const refUser = (document.getElementById("adRef").value || "").trim();
-    const biz = (document.getElementById("adBiz").value || "").trim();
-    const offer = (document.getElementById("adOffer").value || "").trim();
-    const phone = (document.getElementById("adPhone").value || "").trim();
-
-    if (!refUser || !biz || !/^[6-9][0-9]{9}$/.test(phone)) {
-      toast("ಹೆಸರು/ಫೋನ್, ಬ್ಯುಸಿನೆಸ್ ಹೆಸರು ಮತ್ತು 10 ಅಂಕಿಯ ಫೋನ್ ಸಂಖ್ಯೆ ಹಾಕಿ.");
+    const refUser = (document.getElementById("inqRefUser").value || "").trim();
+    const biz = (document.getElementById("inqBizName").value || "").trim();
+    const offer = (document.getElementById("inqOfferText").value || "").trim();
+    const phone = (document.getElementById("inqPhone").value || "").trim();
+    if (!refUser || !biz || !isValidRealPhone(phone)) {
+      toast("ನಿಮ್ಮ ಹೆಸರು/ಮೊಬೈಲ್, ಬ್ಯುಸಿನೆಸ್ ಹೆಸರು ಮತ್ತು ಸರಿಯಾದ 10 ಅಂಕಿಯ ಫೋನ್ ನಂಬರ್ ಹಾಕಿ.");
       return;
     }
 
-    const nowTs = Date.now();
-    const leadId = "KO-AD-" + Math.floor(1000 + Math.random() * 9000);
-    const newInq = {
+    const leadId = "INQ-" + Math.floor(1000 + Math.random() * 9000);
+    let localInq = [];
+    try { localInq = JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]"); } catch (e) {}
+    if (!Array.isArray(localInq)) localInq = [];
+
+    localInq.unshift({
       id: leadId,
-      ts: nowTs,
       refUser, biz, offer, phone,
-      status: "Sent via WhatsApp",
+      commissionEarned: 200,
+      status: "Submitted",
+      createdAt: new Date().toLocaleString()
+    });
+    localStorage.setItem(AD_INQ_KEY, JSON.stringify(localInq));
+
+    document.getElementById("inqBizName").value = "";
+    document.getElementById("inqOfferText").value = "";
+    document.getElementById("inqPhone").value = "";
+    closeModal("adInquiryModal");
+    toast(`✓ Ad Enquiry (${leadId}) ಸೇವ್ ಆಗಿದೆ!`);
+  }
+
+  function renderMediaAdSlider() {
+    if (!isAppUnlocked) return;
+    let ads = [];
+    try { ads = JSON.parse(localStorage.getItem(ADS_KEY) || "[]"); } catch (e) {}
+    const activeAds = (Array.isArray(ads) && ads.length ? ads : DEFAULT_MEDIA_ADS).filter(a => a && a.active !== false && isSafeUrl(a.src));
+    const track = document.getElementById("adSlidesTrack");
+    const dots = document.getElementById("adDotsBox");
+    if (!track || !dots) return;
+
+    if (!activeAds.length) {
+      track.innerHTML = `<div class="ad-slide" style="color:white; font-weight:800;">🛍️ KundaOne — Everything You Need. One App.</div>`;
+      dots.innerHTML = "";
+      return;
+    }
+    if (adSlideIndex >= activeAds.length) adSlideIndex = 0;
+
+    track.innerHTML = activeAds.map(ad => {
+      const badgeText = ad.type === "video" ? "VIDEO AD" : "AD";
+      const mediaHtml = ad.type === "video"
+        ? `<video src="${esc(ad.src)}" muted autoplay loop playsinline preload="metadata"></video>`
+        : `<img src="${esc(ad.src)}" alt="Ad">`;
+      return `<div class="ad-slide"><span class="ad-badge-corner">${badgeText}</span>${mediaHtml}</div>`;
+    }).join("");
+
+    dots.innerHTML = activeAds.map((_, idx) => `<button type="button" class="ad-dot ${idx === adSlideIndex ? "active" : ""}" onclick="goToAdSlide(${idx})"></button>`).join("");
+    track.style.transform = `translateX(-${adSlideIndex * 100}%)`;
+    scheduleNextAdSlide(activeAds);
+  }
+
+  function scheduleNextAdSlide(activeAds) {
+    clearTimeout(adTimer);
+    if (!isAppUnlocked || !activeAds || activeAds.length <= 1) return;
+    const currentAd = activeAds[adSlideIndex] || activeAds[0];
+    const sec = Math.max(2, safeNum(currentAd.durationSec, 4));
+    adTimer = setTimeout(() => {
+      adSlideIndex = (adSlideIndex + 1) % activeAds.length;
+      renderMediaAdSlider();
+    }, sec * 1000);
+  }
+
+  function goToAdSlide(idx) {
+    adSlideIndex = idx;
+    renderMediaAdSlider();
+  }
+
+  function renderZones() {
+    const zones = getZones();
+    const sel = document.getElementById("zoneSelect");
+    const prev = sel.value;
+    sel.innerHTML = zones.map(z => `<option value="${esc(z)}">${esc(z)}</option>`).join("");
+    if (prev && zones.includes(prev)) sel.value = prev;
+  }
+
+  function renderCats() {
+    const cats = getCats();
+    const box = document.getElementById("catGridBox");
+    box.innerHTML = cats.map(c => {
+      const isLive = c.live !== false;
+      const isAct = activeCat === c.key;
+      return `
+        <button type="button" class="cat-btn ${isAct ? "active" : ""} ${isLive ? "" : "soon"}" onclick="selectCategory('${esc(c.key)}', ${isLive})">
+          ${isLive ? "" : `<span class="badge-soon">SOON</span>`}
+          <span class="ico">${esc(c.icon)}</span>${esc(c.label)}
+        </button>
+      `;
+    }).join("");
+  }
+
+  function selectCategory(key, isLive) {
+    if (!isLive) { toast("ಈ ವಿಭಾಗ ಶೀಘ್ರದಲ್ಲೇ ಬರಲಿದೆ (Coming Soon)!"); return; }
+    activeCat = key;
+    renderCats();
+    renderCatalog();
+  }
+
+  function getItemUnitPrice(item, packs) {
+    const p = Math.max(1, safeNum(packs, 1));
+    const base = safeNum(item.pricePer500g, 0);
+    return isServiceCat(item.cat) ? base : base * p;
+  }
+
+  function renderCatalog() {
+    if (!isAppUnlocked) return;
+    const zone = document.getElementById("zoneSelect").value;
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const cats = getCats();
+    const catObj = cats.find(c => c.key === activeCat) || { label: activeCat };
+
+    document.getElementById("catHeading").textContent = `${catObj.label} (${zone})`;
+
+    const items = getCatalog().filter(i => {
+      if (!i) return false;
+      const itemCat = inferItemCategory(i);
+      if (itemCat !== activeCat) return false;
+      if (q) return String(i.name || "").toLowerCase().includes(q) || String(i.zone || "").toLowerCase().includes(q);
+      return i.zone === zone;
+    });
+
+    const listBox = document.getElementById("catalogList");
+    if (!items.length) {
+      listBox.innerHTML = `<div class="card"><p style="color:var(--muted);">ಈ ಝೋನ್‌ನಲ್ಲಿ ಈ ವಿಭಾಗದ ಐಟಂ / ಮಾಹಿತಿ ಸದ್ಯಕ್ಕೆ ಇಲ್ಲ.</p></div>`;
+      return;
+    }
+
+    listBox.innerHTML = items.map(it => {
+      const itemCat = inferItemCategory(it);
+      if (itemCat === "bus") {
+        return `
+          <div class="prod-card">
+            <div class="prod-img-wrap">🚌</div>
+            <div class="prod-body">
+              <h3>${esc(it.name)}</h3>
+              <p style="font-size:0.86rem; color:var(--primary); font-weight:700; margin-top:6px;">🕒 ${esc(it.busInfo || "ಬಸ್ ಸಮಯ ಮಾಹಿತಿ ಶೀಘ್ರದಲ್ಲೇ ಅಪ್‌ಡೇಟ್ ಆಗಲಿದೆ.")}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      const isW = isWeightBasedCat(itemCat);
+      const isP = isPacketCat(itemCat);
+      const hasCut = isCutPieceCat(itemCat);
+      const unitSuffix = getUnitShortSuffix(itemCat);
+      const inStock = it.inStock !== false;
+
+      const mediaHtml = isSafeUrl(it.img)
+        ? `<img src="${esc(it.img)}" alt="${esc(it.name)}">`
+        : (itemCat === "electric" ? "⚡" : itemCat === "plumbing" ? "🚰" : itemCat === "climber" ? "🌴" : itemCat === "grass_cutting" ? "🌿" : itemCat === "dairy" ? "🥛" : itemCat === "home_products" ? "🫙" : "🐟");
+
+      const initPrice = getItemUnitPrice(it, 1);
+
+      const qtyControlHtml = isW
+        ? `
+          <div class="wt-pills" id="wt_${esc(it.id)}">
+            <button type="button" class="wt-pill active" data-packs="1" onclick="setPack('${esc(it.id)}', 1, ${safeNum(it.pricePer500g, 0)}, this, false)">500g</button>
+            <button type="button" class="wt-pill" data-packs="2" onclick="setPack('${esc(it.id)}', 2, ${safeNum(it.pricePer500g, 0)}, this, false)">1 kg</button>
+            <button type="button" class="wt-pill" data-packs="4" onclick="setPack('${esc(it.id)}', 4, ${safeNum(it.pricePer500g, 0)}, this, false)">2 kg</button>
+          </div>
+          <div class="cut-row ${hasCut ? "" : "no-cut"}" style="margin-top:8px;">
+            ${hasCut ? `
+              <select id="cut_${esc(it.id)}">
+                <option value="ಸಾಧಾರಣ ಕಟ್ (Regular Cut)">ಸಾಧಾರಣ ಕಟ್</option>
+                <option value="ಸಾರು ಪೀಸ್ (Curry Cut)">ಸಾರು ಪೀಸ್</option>
+                <option value="ಫ್ರೈ ಪೀಸ್ (Fry Cut)">ಫ್ರೈ ಪೀಸ್</option>
+                <option value="ಕ್ಲೀನ್ ಮಾತ್ರ (Whole Cleaned)">ಕ್ಲೀನ್ ಮಾತ್ರ</option>
+              </select>
+            ` : `<span style="font-size:0.76rem; color:var(--muted); font-weight:700;">ತೂಕ ಆಯ್ಕೆ ಮಾಡಿ (500g / 1kg / Custom):</span>`}
+            <div class="kg-stepper">
+              <button type="button" class="step-btn" onclick="stepPack('${esc(it.id)}', -1, ${safeNum(it.pricePer500g, 0)}, false)">−</button>
+              <span class="step-val" id="step_${esc(it.id)}">${formatWeightLabel(1)}</span>
+              <button type="button" class="step-btn" onclick="stepPack('${esc(it.id)}', 1, ${safeNum(it.pricePer500g, 0)}, false)">+</button>
+            </div>
+          </div>
+        `
+        : isP
+          ? `
+            <div class="cut-row no-cut" style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.78rem; color:var(--muted); font-weight:700;">Packet ಸಂಖ್ಯೆ ಆಯ್ಕೆ ಮಾಡಿ:</span>
+              <div class="kg-stepper">
+                <button type="button" class="step-btn" onclick="stepPack('${esc(it.id)}', -1, ${safeNum(it.pricePer500g, 0)}, true)">−</button>
+                <span class="step-val" id="step_${esc(it.id)}">1 Packet</span>
+                <button type="button" class="step-btn" onclick="stepPack('${esc(it.id)}', 1, ${safeNum(it.pricePer500g, 0)}, true)">+</button>
+              </div>
+            </div>
+          `
+          : `
+            <div style="margin-top:8px; font-size:0.76rem; color:var(--primary); font-weight:700;">
+              🛠️ ನೇರ ಸೇವೆ ಬುಕಿಂಗ್ (1 Service Rate)
+            </div>
+          `;
+
+      return `
+        <div class="prod-card ${inStock ? "" : "oos"}">
+          <div class="prod-img-wrap">${mediaHtml}</div>
+          <div class="prod-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <h3>${esc(it.name)}</h3>
+              <span class="pill ${inStock ? "open" : "closed"}">${inStock ? "In Stock" : "Out of Stock"}</span>
+            </div>
+            <small style="color:var(--muted);">₹${safeNum(it.pricePer500g, 0)} ${esc(unitSuffix)}</small>
+            ${qtyControlHtml}
+            <div class="price-bar">
+              <span class="price-now" id="pr_${esc(it.id)}">₹${initPrice}</span>
+              <button type="button" class="btn btn-sm" ${inStock ? "" : "disabled"} onclick="addToCart('${esc(it.id)}')">${inStock ? "+ Add to Cart" : "Out of Stock"}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function syncPackUI(id, packs, price500, isPacket) {
+    const p = Math.max(1, packs);
+    const stepEl = document.getElementById("step_" + id);
+    if (stepEl) stepEl.textContent = isPacket ? `${p} Packet` : formatWeightLabel(p);
+    const prEl = document.getElementById("pr_" + id);
+    if (prEl) prEl.textContent = "₹" + (safeNum(price500, 0) * p);
+    const wrap = document.getElementById("wt_" + id);
+    if (wrap) {
+      wrap.querySelectorAll(".wt-pill").forEach(b => {
+        b.classList.toggle("active", Number(b.getAttribute("data-packs")) === p);
+      });
+    }
+  }
+
+  function setPack(id, packs, price500, btn, isPacket) {
+    const wrap = document.getElementById("wt_" + id);
+    if (wrap) wrap.querySelectorAll(".wt-pill").forEach(b => b.classList.remove("active"));
+    if (btn) btn.classList.add("active");
+    syncPackUI(id, packs, price500, isPacket);
+  }
+
+  function stepPack(id, delta, price500, isPacket) {
+    const stepEl = document.getElementById("step_" + id);
+    const currentPacks = stepEl ? Math.max(1, parseInt((stepEl.textContent.match(/\((\d+)\)/) || stepEl.textContent.match(/^(\d+)/) || ["1", "1"])[1], 10) || 1) : 1;
+    syncPackUI(id, Math.max(1, currentPacks + delta), price500, isPacket);
+  }
+
+  function addToCart(id) {
+    const item = getCatalog().find(i => i && i.id === id);
+    if (!item || item.inStock === false) { toast("ಈ ಐಟಂ ಸದ್ಯಕ್ಕೆ Stock ಇಲ್ಲ."); return; }
+
+    const itemCat = inferItemCategory(item);
+    const isW = isWeightBasedCat(itemCat);
+    const isP = isPacketCat(itemCat);
+    const isS = isServiceCat(itemCat);
+
+    let packs = 1;
+    let wtText = isS ? "1 Service" : isP ? "1 Packet" : formatWeightLabel(1);
+    let unitPrice = safeNum(item.pricePer500g, 0);
+
+    if (isW || isP) {
+      const stepEl = document.getElementById("step_" + id);
+      packs = stepEl ? Math.max(1, parseInt((stepEl.textContent.match(/\((\d+)\)/) || stepEl.textContent.match(/^(\d+)/) || ["1", "1"])[1], 10) || 1) : 1;
+      wtText = isP ? `${packs} Packet` : formatWeightLabel(packs);
+      unitPrice = safeNum(item.pricePer500g, 0) * packs;
+    }
+
+    const cutEl = document.getElementById("cut_" + id);
+    const cut = isCutPieceCat(itemCat) && cutEl ? cutEl.value : (isS ? "Service" : isP ? "Packet" : "Standard");
+    cart.push({ id: item.id, name: item.name, cat: itemCat, wt: wtText, cut, qty: packs, price: unitPrice });
+    updateCartBar();
+    toast(`${item.name} (${wtText}) Cart ಗೆ ಸೇರಿದೆ!`);
+  }
+
+  function updateCartBar() {
+    const bar = document.getElementById("cartBar");
+    if (!isAppUnlocked || !cart.length) { bar.style.display = "none"; return; }
+    bar.style.display = "flex";
+    const sum = cart.reduce((s, i) => s + safeNum(i.price, 0), 0);
+    document.getElementById("cartSummaryText").textContent = `${cart.length} Items`;
+    document.getElementById("cartPayText").textContent = "₹" + sum;
+  }
+
+  function renderAvailableCouponChips() {
+    const chipBox = document.getElementById("availableCouponChips");
+    if (!chipBox) return;
+    const activeCoupons = getCoupons().filter(c => c && c.active !== false);
+    if (!activeCoupons.length) { chipBox.innerHTML = ""; return; }
+    chipBox.innerHTML = activeCoupons.map(c => {
+      const tag = c.type === "percent" ? `${c.code} (${safeNum(c.value, 0)}% OFF)` : `${c.code} (₹${safeNum(c.value, 0)} OFF)`;
+      return `<button type="button" class="coupon-code-chip" onclick="quickSelectCoupon('${esc(c.code)}')">${esc(tag)}</button>`;
+    }).join("");
+  }
+
+  function quickSelectCoupon(code) {
+    const inp = document.getElementById("couponCodeInput");
+    if (inp) inp.value = code;
+    applyCouponCode();
+  }
+
+  function applyCouponCode() {
+    const raw = (document.getElementById("couponCodeInput").value || "").trim().toUpperCase();
+    const msgEl = document.getElementById("couponStatusMsg");
+    if (!raw) { appliedCoupon = null; msgEl.textContent = ""; renderCartModal(); return; }
+    const found = getCoupons().find(c => c && c.active !== false && String(c.code || "").toUpperCase() === raw);
+    if (!found) {
+      appliedCoupon = null;
+      msgEl.style.color = "var(--danger)";
+      msgEl.textContent = "❌ ಮಾನ್ಯವಾದ ಅಥವಾ Active Coupon Code ಅಲ್ಲ.";
+      renderCartModal();
+      return;
+    }
+    appliedCoupon = found;
+    msgEl.style.color = "var(--success)";
+    msgEl.textContent = `✓ Coupon '${found.code}' Apply ಆಗಿದೆ!`;
+    renderCartModal();
+  }
+
+  function computeBill(itemsList) {
+    const cfg = getConfig();
+    const itemTotal = itemsList.reduce((s, i) => s + safeNum(i.price, 0), 0);
+    const hasProducts = itemsList.some(i => !isServiceCat(i.cat));
+    const hasServices = itemsList.some(i => isServiceCat(i.cat));
+
+    let delivery = 0;
+    if (hasProducts) {
+      delivery = (cfg.freeDeliveryAbove > 0 && itemTotal >= cfg.freeDeliveryAbove) ? 0 : safeNum(cfg.deliveryCharge, 25);
+    }
+    const serviceVisit = hasServices ? safeNum(cfg.serviceVisitCharge, 50) : 0;
+    const packing = hasProducts ? safeNum(cfg.packingCharge, 15) : 0;
+    const extraAddon = hasProducts ? safeNum(cfg.extraAddonCharge, 10) : 0;
+
+    let discount = 0;
+    if (appliedCoupon && itemTotal > 0) {
+      if (itemTotal >= safeNum(appliedCoupon.minOrder, 0)) {
+        if (appliedCoupon.type === "percent") discount = Math.round((itemTotal * safeNum(appliedCoupon.value, 0)) / 100);
+        else discount = Math.min(itemTotal, safeNum(appliedCoupon.value, 0));
+      }
+    }
+
+    const grandTotal = Math.max(0, itemTotal + delivery + serviceVisit + packing + extraAddon - discount);
+    return { itemTotal, delivery, serviceVisit, packing, extraAddon, extraLabel: cfg.extraAddonLabel || "Extra Add-on", discount, grandTotal, hasServices };
+  }
+
+  function openCartModal() {
+    const p = getProfile();
+    if (!document.getElementById("cName").value && p.name) document.getElementById("cName").value = p.name;
+    if (!document.getElementById("cPhone").value && p.phone) document.getElementById("cPhone").value = p.phone;
+    if (!document.getElementById("cHouse").value && p.house) document.getElementById("cHouse").value = p.house;
+    if (!document.getElementById("cAddr").value && p.addr) document.getElementById("cAddr").value = p.addr;
+    if (p.lat && p.lng && !detectedGpsCoords) detectedGpsCoords = { lat: safeNum(p.lat), lng: safeNum(p.lng) };
+    renderAvailableCouponChips();
+    renderCartModal();
+    openModal("cartModal");
+  }
+
+  function renderCartModal() {
+    const linesBox = document.getElementById("cartLines");
+    linesBox.innerHTML = !cart.length
+      ? "<p style='color:var(--muted);'>Cart ಖಾಲಿಯಾಗಿದೆ.</p>"
+      : cart.map((c, idx) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid #f1f5f9; font-size:0.86rem;">
+            <div><b>${esc(c.name)}</b> <small style="color:var(--muted);">(${esc(c.wt)} • ${esc(c.cut)})</small></div>
+            <div><b>₹${safeNum(c.price, 0)}</b> <button type="button" class="btn btn-sm btn-danger" onclick="removeCartItem(${idx})">✕</button></div>
+          </div>
+        `).join("");
+
+    const b = computeBill(cart);
+    const zone = document.getElementById("zoneSelect")?.value || Z1;
+    const estKm = computeZoneDistanceKm(zone, detectedGpsCoords);
+
+    document.getElementById("billBreakup").innerHTML = `
+      <div class="bill-line"><span>Items / Services Total</span><span>₹${b.itemTotal}</span></div>
+      <div class="bill-line"><span>Delivery Charge (Est. ${estKm} km)</span><span>${b.delivery === 0 ? "FREE" : "₹" + b.delivery}</span></div>
+      ${b.serviceVisit > 0 ? `<div class="bill-line"><span>Service Visit Charge</span><span>₹${b.serviceVisit}</span></div>` : ""}
+      <div class="bill-line"><span>Packing Charge</span><span>₹${b.packing}</span></div>
+      <div class="bill-line"><span>${esc(b.extraLabel)}</span><span>₹${b.extraAddon}</span></div>
+      ${b.discount > 0 ? `<div class="bill-line" style="color:var(--success); font-weight:700;"><span>Coupon Discount (${esc(appliedCoupon.code)})</span><span>-₹${b.discount}</span></div>` : ""}
+      <div class="bill-total"><span>Grand Total</span><span>₹${b.grandTotal}</span></div>
+    `;
+    document.getElementById("serviceMaterialNote").style.display = b.hasServices ? "block" : "none";
+  }
+
+  function removeCartItem(idx) {
+    cart.splice(idx, 1);
+    updateCartBar();
+    renderCartModal();
+    if (!cart.length) closeModal("cartModal");
+  }
+
+  async function finalizeOrderPlacement(orderObj) {
+    const cloudOrders = await rtdbGet("orders");
+    const mergedOrders = mergeById([orderObj, ...getOrders()], cloudOrders, "id");
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(mergedOrders));
+    await rtdbPut("orders", mergedOrders);
+
+    const friendCode = (document.getElementById("cFriendRefCode")?.value || "").trim().toUpperCase();
+    const myOwnCode = getOrCreateUserRefCode().toUpperCase();
+    if (friendCode && friendCode !== myOwnCode) {
+      const cloudRefs = await rtdbGet("refer_earnings");
+      const refs = mergeById(getReferEarnings(), cloudRefs, "orderId");
+      if (!refs.some(r => r && r.orderId === orderObj.id)) {
+        refs.unshift({
+          orderId: orderObj.id,
+          referrerCode: friendCode,
+          friendName: orderObj.name,
+          friendPhone: orderObj.phone,
+          amount: REFER_BONUS_AMOUNT,
+          status: "Pending Order Delivery",
+          createdAt: new Date().toLocaleString()
+        });
+        saveReferEarnings(refs);
+      }
+    }
+
+    cart = [];
+    appliedCoupon = null;
+    if (document.getElementById("couponCodeInput")) document.getElementById("couponCodeInput").value = "";
+    if (document.getElementById("couponStatusMsg")) document.getElementById("couponStatusMsg").textContent = "";
+    updateCartBar();
+    closeModal("cartModal");
+    sendWhatsAppOrderConfirmation(orderObj);
+    toast(`✅ ಆರ್ಡರ್ #${orderObj.id} Confirm ಆಗಿದೆ!`);
+  }
+
+  async function submitOrder() {
+    if (!cart.length) return;
+    const name = (document.getElementById("cName").value || "").trim();
+    const phone = (document.getElementById("cPhone").value || "").trim();
+    const house = (document.getElementById("cHouse").value || "").trim();
+    const rawAddr = (document.getElementById("cAddr").value || "").trim();
+    const note = (document.getElementById("cNote").value || "").trim();
+    if (!name || !isValidRealPhone(phone) || !rawAddr) {
+      toast("ಹೆಸರು, ನಿಜವಾದ 10 ಅಂಕಿಯ WhatsApp ನಂಬರ್ ಮತ್ತು ವಿಳಾಸ ನಮೂದಿಸಿ.");
+      return;
+    }
+
+    const addr = house ? `${house}, ${rawAddr}` : rawAddr;
+    const prevP = getProfile();
+    const p = {
+      ...prevP,
+      name,
+      phone,
+      house,
+      addr: rawAddr,
+      refCode: prevP.refCode || ("KO-" + phone.slice(-4)),
+      lat: detectedGpsCoords ? detectedGpsCoords.lat : (prevP.lat || ""),
+      lng: detectedGpsCoords ? detectedGpsCoords.lng : (prevP.lng || "")
+    };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(p));
+
+    const zone = document.getElementById("zoneSelect").value;
+    const b = computeBill(cart);
+    const payEl = document.querySelector('input[name="userPayMethod"]:checked');
+    const payMethod = payEl ? payEl.value : "COD";
+    const orderId = "KO" + String(Date.now()).slice(-4);
+    const deliveryOtp = generateDeliveryOtp();
+    const distanceKm = computeZoneDistanceKm(zone, detectedGpsCoords);
+
+    const baseOrder = {
+      id: orderId,
+      deliveryOtp,
+      otpVerified: false,
+      name, phone, zone, addr, note,
+      lat: detectedGpsCoords ? detectedGpsCoords.lat : null,
+      lng: detectedGpsCoords ? detectedGpsCoords.lng : null,
+      distanceKm,
+      items: [...cart],
+      itemTotal: b.itemTotal,
+      deliveryCharge: b.delivery,
+      serviceVisitCharge: b.serviceVisit,
+      packingCharge: b.packing,
+      extraAddonCharge: b.extraAddon,
+      couponCode: appliedCoupon ? appliedCoupon.code : "",
+      discount: b.discount,
+      total: b.grandTotal,
+      paymentMethod: payMethod,
+      paymentStatus: payMethod === "COD" ? "Cash on Delivery" : "Pending Online Payment",
+      razorpayAccountId: RAZORPAY_ACCOUNT_ID,
+      razorpayMerchantId: RAZORPAY_MERCHANT_ID,
+      assignedRider: null,
+      status: "Pending",
       createdAt: new Date().toLocaleString()
     };
 
-    let localInq = [];
-    try { localInq = JSON.parse(localStorage.getItem(AD_INQ_KEY) || "[]"); } catch (e) {}
-    localInq.unshift(newInq);
-    localStorage.setItem(AD_INQ_KEY, JSON.stringify(localInq));
+    if (payMethod === "COD") {
+      await finalizeOrderPlacement(baseOrder);
+      return;
+    }
 
-    const waText = `ನಮಸ್ಕಾರ, KundaOne ಹೊಸ Ad Enquiry ಬಂದಿದೆ.\nID: ${leadId}\nRef (ಹೆಸರು/ಫೋನ್): ${refUser}\nಅಂಗಡಿ / ಸಂಸ್ಥೆ: ${biz}\nOffer / Ad ವಿವರ: ${offer || "-"}\nಸಂಪರ್ಕ ಫೋನ್: ${phone}`;
+    if (typeof Razorpay === "undefined" || !isSafeUrl("https://checkout.razorpay.com/v1/checkout.js")) {
+      toast("Razorpay Checkout ಲೋಡ್ ಆಗಿಲ್ಲ — COD ಆಯ್ಕೆ ಮಾಡಿ.");
+      return;
+    }
 
-    document.getElementById("adRef").value = "";
-    document.getElementById("adBiz").value = "";
-    document.getElementById("adOffer").value = "";
-    document.getElementById("adPhone").value = "";
-    closeModal("adModal");
-    toast("Ad ರಿಕ್ವೆಸ್ಟ್ — WhatsApp ತೆರೆಯಲಾಗುತ್ತಿದೆ!");
-    openWhatsAppDirect(waText);
+    try {
+      const rzp = new Razorpay({
+        key: RAZORPAY_API_KEY_ID,
+        amount: Math.max(100, Math.round(b.grandTotal * 100)),
+        currency: "INR",
+        name: "KundaOne",
+        description: `Order #${orderId} (${zone})`,
+        prefill: { name, contact: phone },
+        notes: { orderId, zone, merchantId: RAZORPAY_MERCHANT_ID },
+        theme: { color: "#0b2545" },
+        handler: async function (response) {
+          baseOrder.paymentStatus = "Paid Online";
+          baseOrder.razorpayPaymentId = response.razorpay_payment_id || "";
+          await finalizeOrderPlacement(baseOrder);
+        },
+        modal: {
+          ondismiss: function () {
+            toast("Online Payment ರದ್ದುಗೊಂಡಿದೆ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ COD ಆಯ್ಕೆ ಮಾಡಿ.");
+          }
+        }
+      });
+      rzp.on("payment.failed", function () {
+        toast("Payment ವಿಫಲವಾಗಿದೆ. COD ಆಯ್ಕೆ ಮಾಡಿ ಆರ್ಡರ್ ಮಾಡಬಹುದು.");
+      });
+      rzp.open();
+    } catch (e) {
+      toast("Razorpay open ಮಾಡುವಲ್ಲಿ ಸಮಸ್ಯೆ — COD ಆಯ್ಕೆ ಮಾಡಿ.");
+    }
   }
 
   function esc(s) {
     return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
-  renderStory();
-  applyConfig();
-  renderAds();
+  window.addEventListener("error", () => {});
+  window.addEventListener("unhandledrejection", () => {});
+  applyHeaderTagline();
+  renderZones();
+  renderCats();
+  renderAvailableCouponChips();
+  setInterval(pullCustomerCloud, 5000);
 </script>
 </body>
 </html>
