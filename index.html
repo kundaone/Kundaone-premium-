@@ -198,7 +198,7 @@
       50% { transform: scale(1.35); opacity: 0.7; }
     }
 
-    /* QUICK ACTION BAR (Ad Lead & Cash Settle moved here) */
+    /* QUICK ACTION BAR */
     .quick-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -645,6 +645,8 @@
   const RIDER_WITHDRAW_KEY = "kundaone_rider_withdraws_v1";
   const SETTLEMENTS_KEY = "kundaone_rider_upi_settlements_v1";
   const AD_INQ_KEY = "kundaone_ad_inquiries_v1";
+  const EARNINGS_LEDGER_KEY = "kundaone_rider_earnings_ledger_v1";
+  const LEDGER_STATE_KEY = "kundaone_rider_ledger_state_v1";
 
   const DEFAULT_RIDERS = [
     { id: "RIDER_1", code: "KO-R01", pin: "1111", zone: "Bagvadi - Hemmadi - Noojadi - Haklady", verified: true, blocked: false, dutyStatus: "ON_DUTY", dutyOnline: true, cashSettledOffset: 0 },
@@ -662,7 +664,6 @@
   let loginLockUntil = 0;
   let touchStartY = 0;
 
-  // Lock pinch-zoom, double-tap zoom, and pull-to-refresh
   document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
   document.addEventListener("gesturechange", e => e.preventDefault(), { passive: false });
   document.addEventListener("gestureend", e => e.preventDefault(), { passive: false });
@@ -782,7 +783,8 @@
   }
 
   function getOrderOtp(order) {
-    if (order && order.deliveryOtp) return String(order.deliveryOtp).trim();
+    const cloudOtp = String(order?.deliveryOtp || order?.otp || "").replace(/\D/g, "");
+    if (cloudOtp.length >= 4) return cloudOtp.slice(-4);
     const idDigits = String(order?.id || "").replace(/\D/g, "");
     if (idDigits.length >= 4) return idDigits.slice(-4);
     const seed = Array.from(String(order?.id || "1000")).reduce((s, ch) => s + ch.charCodeAt(0), 0);
@@ -940,14 +942,8 @@
   }
 
   function stopReadyAlert() {
-    if (alertLoopTimer) {
-      clearInterval(alertLoopTimer);
-      alertLoopTimer = null;
-    }
-    if (alertAutoStopTimer) {
-      clearTimeout(alertAutoStopTimer);
-      alertAutoStopTimer = null;
-    }
+    if (alertLoopTimer) { clearInterval(alertLoopTimer); alertLoopTimer = null; }
+    if (alertAutoStopTimer) { clearTimeout(alertAutoStopTimer); alertAutoStopTimer = null; }
     const b = document.getElementById("readyPickupAlertBanner");
     if (b) b.style.display = "none";
   }
@@ -1003,29 +999,19 @@
         oscHarm.stop(now + s.t + s.d + 0.02);
       });
 
-      if (navigator.vibrate) {
-        navigator.vibrate([550, 180, 550, 180, 650]);
-      }
+      if (navigator.vibrate) navigator.vibrate([550, 180, 550, 180, 650]);
     } catch (e) {}
   }
 
   function playBigSirenAlert(durationMs = 60000) {
     stopReadyAlert();
     if (!isRiderSoundEnabled()) return;
-
     triggerDistinctLongToneOnce();
-
     alertLoopTimer = setInterval(() => {
-      if (!isRiderSoundEnabled()) {
-        stopReadyAlert();
-        return;
-      }
+      if (!isRiderSoundEnabled()) { stopReadyAlert(); return; }
       triggerDistinctLongToneOnce();
     }, 2600);
-
-    alertAutoStopTimer = setTimeout(() => {
-      stopReadyAlert();
-    }, durationMs);
+    alertAutoStopTimer = setTimeout(() => stopReadyAlert(), durationMs);
   }
 
   function toggleRiderAlertSound() {
@@ -1033,35 +1019,23 @@
     const next = !isRiderSoundEnabled();
     localStorage.setItem(RIDER_SOUND_KEY, String(next));
     updateRiderSoundBtnUI();
-    if (next) {
-      triggerDistinctLongToneOnce();
-      toast("🔔 Siren Alert Sound ON");
-    } else {
-      stopReadyAlert();
-      toast("🔕 Alert Sound OFF");
-    }
+    if (next) { triggerDistinctLongToneOnce(); toast("🔔 Siren Alert Sound ON"); }
+    else { stopReadyAlert(); toast("🔕 Alert Sound OFF"); }
   }
 
   function startRiderLiveGps() {
     const gpsEl = document.getElementById("riderGpsText");
-    if (!navigator.geolocation) {
-      if (gpsEl) gpsEl.textContent = "GPS ಬೆಂಬಲವಿಲ್ಲ";
-      return;
-    }
+    if (!navigator.geolocation) { if (gpsEl) gpsEl.textContent = "GPS ಬೆಂಬಲವಿಲ್ಲ"; return; }
     navigator.geolocation.watchPosition(
       (pos) => {
         const lat = Number(pos.coords.latitude.toFixed(6));
         const lng = Number(pos.coords.longitude.toFixed(6));
         latestRiderCoords = { lat, lng, updatedAt: new Date().toLocaleTimeString() };
-        if (gpsEl) {
-          gpsEl.innerHTML = `${lat}, ${lng} • <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener noreferrer">My Map</a> (${latestRiderCoords.updatedAt})`;
-        }
+        if (gpsEl) gpsEl.innerHTML = `${lat}, ${lng} • <a href="https://maps.google.com/?q=${lat},${lng}" target="_blank" rel="noopener noreferrer">My Map</a> (${latestRiderCoords.updatedAt})`;
         const rid = getActiveRiderId();
         if (rid) rtdbPut(`rider_locations/${rid}`, latestRiderCoords);
       },
-      () => {
-        if (gpsEl) gpsEl.textContent = "Location Permission Allow ಮಾಡಿ";
-      },
+      () => { if (gpsEl) gpsEl.textContent = "Location Permission Allow ಮಾಡಿ"; },
       { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
     );
   }
@@ -1107,9 +1081,7 @@
     const map = new Map();
     if (Array.isArray(cloudArr)) {
       cloudArr.forEach(item => {
-        if (item && typeof item === "object") {
-          map.set(String(item[keyField] || JSON.stringify(item)), item);
-        }
+        if (item && typeof item === "object") map.set(String(item[keyField] || JSON.stringify(item)), item);
       });
     }
     if (Array.isArray(localArr)) {
@@ -1123,6 +1095,74 @@
     return Array.from(map.values());
   }
 
+  function getEarningsLedger() {
+    try { return normalizeArr(JSON.parse(localStorage.getItem(EARNINGS_LEDGER_KEY) || "[]")); } catch (e) { return []; }
+  }
+  function saveEarningsLedgerLocal(arr) { localStorage.setItem(EARNINGS_LEDGER_KEY, JSON.stringify(arr)); }
+  function getLedgerStateMap() {
+    try { return JSON.parse(localStorage.getItem(LEDGER_STATE_KEY) || "{}") || {}; } catch (e) { return {}; }
+  }
+  function saveLedgerStateMap(mapObj) { localStorage.setItem(LEDGER_STATE_KEY, JSON.stringify(mapObj)); }
+
+  function recordOrderDeliveryLedger(order, rider, payoutAmount, syncCloud = true) {
+    if (!order || !rider) return { added: false, amount: 0 };
+    const oid = String(order.id || "").trim();
+    if (!oid) return { added: false, amount: 0 };
+
+    const ledger = getEarningsLedger();
+    const exists = ledger.some(entry => entry && String(entry.orderId) === oid && normId(entry.riderId) === normId(rider.id));
+    if (exists) return { added: false, amount: 0 };
+
+    const lockedPay = Math.max(0, Math.round(safeNum(payoutAmount, 0)));
+    const deliveredAt = order.deliveredAt || new Date().toLocaleString();
+    const entry = {
+      id: `LED_${normId(rider.id)}_${oid}`,
+      orderId: oid,
+      riderId: rider.id,
+      riderCode: rider.code,
+      amount: lockedPay,
+      dateStr: extractDateStr(deliveredAt),
+      deliveredAt,
+      locked: true
+    };
+
+    const nextLedger = [entry, ...ledger];
+    saveEarningsLedgerLocal(nextLedger);
+
+    const stateMap = getLedgerStateMap();
+    const prev = stateMap[rider.id] || { totalEarned: 0, availableBalance: 0 };
+    stateMap[rider.id] = {
+      totalEarned: Math.max(0, safeNum(prev.totalEarned, 0)) + lockedPay,
+      availableBalance: Math.max(0, safeNum(prev.availableBalance, 0)) + lockedPay
+    };
+    saveLedgerStateMap(stateMap);
+
+    if (syncCloud) rtdbPut("rider_earnings_ledger", nextLedger);
+    return { added: true, amount: lockedPay };
+  }
+
+  function reconcileDeliveredOrdersIntoLedger(ordersList, ridersList) {
+    const rates = getRates();
+    const ledger = getEarningsLedger();
+    const ledgerKeys = new Set(ledger.map(e => `${normId(e.riderId)}::${String(e.orderId)}`));
+    let changed = false;
+
+    (ordersList || []).forEach(o => {
+      if (!o || o.status !== "Delivered") return;
+      const rider = (ridersList || []).find(r => r && matchesRiderAssignment(o, r));
+      if (!rider) return;
+      const key = `${normId(rider.id)}::${String(o.id)}`;
+      if (ledgerKeys.has(key)) return;
+
+      const assignedOrders = (ordersList || []).filter(x => x && matchesRiderAssignment(x, rider));
+      const pay = resolveRiderOrderPayout(o, assignedOrders, rates);
+      const res = recordOrderDeliveryLedger(o, rider, pay, false);
+      if (res.added) { ledgerKeys.add(key); changed = true; }
+    });
+
+    if (changed) rtdbPut("rider_earnings_ledger", getEarningsLedger());
+  }
+
   function checkAndTriggerReadyPickupAlert(ordersList) {
     const rid = getActiveRiderId();
     if (!rid || !Array.isArray(ordersList)) return;
@@ -1133,10 +1173,7 @@
       .filter(o => o && matchesRiderAssignment(o, rider) && (o.status === "Ready for Pickup" || o.status === "Accepted") && !o.riderAccepted)
       .map(o => String(o.id));
 
-    if (seenReadyOrderIds === null) {
-      seenReadyOrderIds = new Set(readyIds);
-      return;
-    }
+    if (seenReadyOrderIds === null) { seenReadyOrderIds = new Set(readyIds); return; }
 
     const newlyReady = readyIds.filter(id => !seenReadyOrderIds.has(id));
     seenReadyOrderIds = new Set(readyIds);
@@ -1165,14 +1202,10 @@
     mergedWd.forEach(w => {
       if (!w || normId(w.riderId) !== normId(rider.id)) return;
       const hit = cloudWd.find(a =>
-        a &&
-        a.status === "Paid" &&
-        (
+        a && a.status === "Paid" && (
           String(a.id) === String(w.id) ||
-          (
-            Math.round(safeNum(a.amount, 0)) === Math.round(safeNum(w.amount, 0)) &&
-            (normId(a.riderId) === normId(rider.id) || normId(a.riderCode) === normId(rider.code))
-          )
+          (Math.round(safeNum(a.amount, 0)) === Math.round(safeNum(w.amount, 0)) &&
+            (normId(a.riderId) === normId(rider.id) || normId(a.riderCode) === normId(rider.code)))
         )
       );
       if (hit && w.status !== "Paid") {
@@ -1190,17 +1223,15 @@
 
   async function pullRiderCloud(forceRender = false) {
     if (!forceRender && isUserTyping()) return;
-    const [rawOrders, rawRiders, rates, cloudSetts, cloudAds] = await Promise.all([
-      rtdbGet("orders"),
-      rtdbGet("riders"),
-      rtdbGet("rates"),
-      rtdbGet("rider_upi_settlements"),
-      rtdbGet("ad_inquiries")
+    const [rawOrders, rawRiders, rates, cloudSetts, cloudAds, cloudLedger] = await Promise.all([
+      rtdbGet("orders"), rtdbGet("riders"), rtdbGet("rates"),
+      rtdbGet("rider_upi_settlements"), rtdbGet("ad_inquiries"), rtdbGet("rider_earnings_ledger")
     ]);
     const orders = normalizeArr(rawOrders);
     const riders = normalizeArr(rawRiders);
     const setts = normalizeArr(cloudSetts);
     const ads = normalizeArr(cloudAds);
+    const ledgerCloud = normalizeArr(cloudLedger);
 
     if (orders.length) {
       localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
@@ -1212,26 +1243,23 @@
         const lr = localRiders.find(x => x && normId(x.id) === normId(cr.id));
         const dr = DEFAULT_RIDERS.find(x => x && normId(x.id) === normId(cr.id));
         return {
-          ...(dr || {}),
-          ...(lr || {}),
-          ...cr,
+          ...(dr || {}), ...(lr || {}), ...cr,
           pin: (cr && String(cr.pin || "").trim()) || (lr && String(lr.pin || "").trim()) || (dr && String(dr.pin || "").trim()) || "1111",
           cashSettledOffset: Math.max(safeNum(cr.cashSettledOffset, 0), safeNum(lr && lr.cashSettledOffset, 0))
         };
       });
       localStorage.setItem(RIDERS_KEY, JSON.stringify(mergedRiders));
     }
-    if (setts.length) {
-      localStorage.setItem(SETTLEMENTS_KEY, JSON.stringify(mergeById(getSettlements(), setts, "id")));
-    }
-    if (ads.length) {
-      localStorage.setItem(AD_INQ_KEY, JSON.stringify(mergeById(getAdInquiries(), ads, "id")));
-    }
+    if (ledgerCloud.length) saveEarningsLedgerLocal(mergeById(getEarningsLedger(), ledgerCloud, "id"));
+    reconcileDeliveredOrdersIntoLedger(getOrders(), getRiders());
+
+    if (setts.length) localStorage.setItem(SETTLEMENTS_KEY, JSON.stringify(mergeById(getSettlements(), setts, "id")));
+    if (ads.length) localStorage.setItem(AD_INQ_KEY, JSON.stringify(mergeById(getAdInquiries(), ads, "id")));
     if (rates && typeof rates === "object") localStorage.setItem(RATE_KEY, JSON.stringify(rates));
 
     await syncRiderWithdrawsFromAdmin();
 
-    const snap = JSON.stringify({ orders, riders, rates, wd: getRiderWithdraws(), setts: getSettlements() });
+    const snap = JSON.stringify({ orders, riders, rates, wd: getRiderWithdraws(), setts: getSettlements(), ledger: getEarningsLedger() });
     if (forceRender || snap !== lastRiderHash) {
       lastRiderHash = snap;
       syncAuthScreen();
@@ -1285,77 +1313,40 @@
   function getRates() {
     try {
       const r = JSON.parse(localStorage.getItem(RATE_KEY) || "{}");
-      return {
-        base: Math.max(0, safeNum(r.base, 20)),
-        perKm: Math.max(1, safeNum(r.perKm, 3))
-      };
-    } catch (e) {
-      return { base: 20, perKm: 3 };
-    }
+      return { base: Math.max(0, safeNum(r.base, 20)), perKm: Math.max(1, safeNum(r.perKm, 3)) };
+    } catch (e) { return { base: 20, perKm: 3 }; }
   }
 
   function calcCustomerGapKm(lat1, lng1, lat2, lng2) {
     const nLat1 = Number(lat1), nLng1 = Number(lng1), nLat2 = Number(lat2), nLng2 = Number(lng2);
-    if (
-      !Number.isFinite(nLat1) || !Number.isFinite(nLng1) ||
-      !Number.isFinite(nLat2) || !Number.isFinite(nLng2) ||
-      (nLat1 === 0 && nLng1 === 0) || (nLat2 === 0 && nLng2 === 0)
-    ) {
-      return null;
-    }
-    const R = 6371;
-    const toRad = d => (d * Math.PI) / 180;
-    const dLat = toRad(nLat2 - nLat1);
-    const dLng = toRad(nLng2 - nLng1);
-    const a =
-      Math.sin(dLat / 2) ** 2 +
-      Math.cos(toRad(nLat1)) * Math.cos(toRad(nLat2)) * Math.sin(dLng / 2) ** 2;
-    const straightKm = 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return Number((straightKm * 1.2).toFixed(2));
+    if (!Number.isFinite(nLat1) || !Number.isFinite(nLng1) || !Number.isFinite(nLat2) || !Number.isFinite(nLng2) || (nLat1 === 0 && nLng1 === 0) || (nLat2 === 0 && nLng2 === 0)) return null;
+    const R = 6371, toRad = d => (d * Math.PI) / 180;
+    const dLat = toRad(nLat2 - nLat1), dLng = toRad(nLng2 - nLng1);
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(nLat1)) * Math.cos(toRad(nLat2)) * Math.sin(dLng / 2) ** 2;
+    return Number((2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)) * 1.2).toFixed(2));
   }
 
   function getOrderTimeMs(o) {
-    if (o && Number.isFinite(Number(o.createdTs)) && Number(o.createdTs) > 0) {
-      return Number(o.createdTs);
-    }
+    if (o && Number.isFinite(Number(o.createdTs)) && Number(o.createdTs) > 0) return Number(o.createdTs);
     const parsed = o && o.createdAt ? Date.parse(o.createdAt) : NaN;
     return Number.isFinite(parsed) ? parsed : 0;
   }
 
   function resolveRiderOrderPayout(order, allAssignedOrders, rates) {
-    if (
-      order &&
-      order.status === "Delivered" &&
-      Number.isFinite(Number(order.riderPayout)) &&
-      Number(order.riderPayout) > 0
-    ) {
-      return Math.round(Number(order.riderPayout));
-    }
+    const ledgerEntry = getEarningsLedger().find(e => e && String(e.orderId) === String(order?.id));
+    if (ledgerEntry && Number.isFinite(Number(ledgerEntry.amount))) return Math.round(Number(ledgerEntry.amount));
+    if (order && order.status === "Delivered" && Number.isFinite(Number(order.riderPayout)) && Number(order.riderPayout) > 0) return Math.round(Number(order.riderPayout));
 
     const shopKm = Math.max(0, safeNum(order?.distanceKm, 3.5));
     const fullPayout = Math.round(rates.base + shopKm * rates.perKm);
-
     const activePool = (Array.isArray(allAssignedOrders) ? allAssignedOrders : [])
       .filter(x => x && !["Delivered", "Cancelled", "Rejected by Shop"].includes(x.status))
       .sort((a, b) => getOrderTimeMs(a) - getOrderTimeMs(b));
-
     const firstActiveOrder = activePool[0] || null;
+    if (!firstActiveOrder || String(firstActiveOrder.id) === String(order.id)) return fullPayout;
 
-    if (!firstActiveOrder || String(firstActiveOrder.id) === String(order.id)) {
-      return fullPayout;
-    }
-
-    const gapKm = calcCustomerGapKm(
-      firstActiveOrder.lat,
-      firstActiveOrder.lng,
-      order.lat,
-      order.lng
-    );
-
-    if (gapKm !== null && gapKm <= SAME_ROUTE_RADIUS_KM) {
-      return Math.round(rates.base);
-    }
-
+    const gapKm = calcCustomerGapKm(firstActiveOrder.lat, firstActiveOrder.lng, order.lat, order.lng);
+    if (gapKm !== null && gapKm <= SAME_ROUTE_RADIUS_KM) return Math.round(rates.base);
     return fullPayout;
   }
 
@@ -1366,10 +1357,7 @@
   function extractDateStr(raw) {
     const d = raw ? new Date(raw) : new Date();
     if (!isNaN(d.getTime())) {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${day}-${m}-${y}`;
+      return `${String(d.getDate()).padStart(2, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${d.getFullYear()}`;
     }
     const t = new Date();
     return `${String(t.getDate()).padStart(2, "0")}-${String(t.getMonth() + 1).padStart(2, "0")}-${t.getFullYear()}`;
@@ -1380,30 +1368,39 @@
     const grossCod = orders
       .filter(o => o && matchesRiderAssignment(o, rider) && o.status === "Delivered" && (o.paymentMethod || "COD") === "COD")
       .reduce((sum, o) => sum + Math.max(0, safeNum(o.total, 0)), 0);
-
     const upiSettledSum = getSettlements()
       .filter(s => s && normId(s.riderId) === normId(rider.id))
       .reduce((sum, s) => sum + Math.max(0, safeNum(s.amount, 0)), 0);
-
-    const adminOffset = Math.max(0, safeNum(rider.cashSettledOffset, 0));
-    const totalSettled = Math.max(upiSettledSum, adminOffset);
-
-    return {
-      grossCod,
-      settled: totalSettled,
-      cashOnHand: Math.max(0, grossCod - totalSettled)
-    };
+    const totalSettled = Math.max(upiSettledSum, Math.max(0, safeNum(rider.cashSettledOffset, 0)));
+    return { grossCod, settled: totalSettled, cashOnHand: Math.max(0, grossCod - totalSettled) };
   }
 
   function calcEarningsBreakdown(rider) {
     const rates = getRates();
     const allMyOrders = getOrders().filter(o => o && matchesRiderAssignment(o, rider));
-    const orders = allMyOrders.filter(o => o.status === "Delivered");
-    const myAds = getAdInquiries().filter(a => a && (normId(a.riderId) === normId(rider.id) || normId(a.refUser) === normId(rider.code)));
+    const ledgerEntries = getEarningsLedger().filter(e => e && normId(e.riderId) === normId(rider.id));
 
     const dateMap = new Map();
-    orders.forEach(o => {
+    const seenOrderIds = new Set();
+    let deliveryTotal = 0;
+
+    ledgerEntries.forEach(entry => {
+      const oid = String(entry.orderId || "");
+      if (oid) seenOrderIds.add(oid);
+      const pay = Math.max(0, Math.round(safeNum(entry.amount, 0)));
+      deliveryTotal += pay;
+      const dt = entry.dateStr || extractDateStr(entry.deliveredAt);
+      if (!dateMap.has(dt)) dateMap.set(dt, { date: dt, deliveryPay: 0, adComm: 0, count: 0 });
+      const row = dateMap.get(dt);
+      row.deliveryPay += pay;
+      row.count += 1;
+    });
+
+    allMyOrders.filter(o => o.status === "Delivered").forEach(o => {
+      const oid = String(o.id || "");
+      if (oid && seenOrderIds.has(oid)) return;
       const pay = calcRiderPayout(o, rates, allMyOrders);
+      deliveryTotal += pay;
       const dt = extractDateStr(o.deliveredAt || o.createdAt);
       if (!dateMap.has(dt)) dateMap.set(dt, { date: dt, deliveryPay: 0, adComm: 0, count: 0 });
       const row = dateMap.get(dt);
@@ -1411,31 +1408,20 @@
       row.count += 1;
     });
 
-    myAds.forEach(a => {
-      const comm = 0;
-      const dt = extractDateStr(a.createdAt);
-      if (!dateMap.has(dt)) dateMap.set(dt, { date: dt, deliveryPay: 0, adComm: 0, count: 0 });
-      const row = dateMap.get(dt);
-      row.adComm += comm;
-    });
-
-    const deliveryTotal = orders.reduce((s, o) => s + calcRiderPayout(o, rates, allMyOrders), 0);
-    const adCommTotal = 0;
-    const grossEarnings = deliveryTotal + adCommTotal;
-
+    const grossEarnings = deliveryTotal;
     const myWithdraws = getRiderWithdraws().filter(w => w && normId(w.riderId) === normId(rider.id) && w.status !== "Rejected");
-    const paidAmount = myWithdraws
-      .filter(w => w.status === "Paid")
-      .reduce((s, w) => s + Math.max(0, safeNum(w.amount, 0)), 0);
-    const pendingAmount = myWithdraws
-      .filter(w => w.status !== "Paid")
-      .reduce((s, w) => s + Math.max(0, safeNum(w.amount, 0)), 0);
+    const paidAmount = myWithdraws.filter(w => w.status === "Paid").reduce((s, w) => s + Math.max(0, safeNum(w.amount, 0)), 0);
+    const pendingAmount = myWithdraws.filter(w => w.status !== "Paid").reduce((s, w) => s + Math.max(0, safeNum(w.amount, 0)), 0);
     const withdrawn = paidAmount + pendingAmount;
-
     const availableEarnings = Math.max(0, grossEarnings - withdrawn);
-    const dateRows = Array.from(dateMap.values()).sort((a, b) => b.date.localeCompare(a.date));
 
-    return { deliveryTotal, adCommTotal, grossEarnings, paidAmount, pendingAmount, withdrawn, availableEarnings, dateRows };
+    const stateMap = getLedgerStateMap();
+    const prevState = stateMap[rider.id] || { totalEarned: 0, availableBalance: 0 };
+    stateMap[rider.id] = { totalEarned: Math.max(safeNum(prevState.totalEarned, 0), grossEarnings), availableBalance: availableEarnings };
+    saveLedgerStateMap(stateMap);
+
+    const dateRows = Array.from(dateMap.values()).sort((a, b) => b.date.localeCompare(a.date));
+    return { deliveryTotal, grossEarnings, paidAmount, pendingAmount, withdrawn, availableEarnings, dateRows };
   }
 
   async function payWithUpiAndSettle() {
@@ -1443,10 +1429,8 @@
     const riders = getRiders();
     const rider = riders.find(r => r && r.id === rid);
     if (!rider) return;
-
     const cashInfo = calcCashOnHand(rider);
     const amt = Math.round(safeNum(document.getElementById("upiPayAmountInput").value, 0));
-
     if (amt <= 0) { toast("ಕಳುಹಿಸುವ ಮೊತ್ತ (₹) ನಮೂದಿಸಿ."); return; }
     if (amt > cashInfo.cashOnHand) { toast(`Cash on Hand (₹${cashInfo.cashOnHand}) ಗಿಂತ ಹೆಚ್ಚಿನ ಮೊತ್ತಕ್ಕೆ ಆಗುವುದಿಲ್ಲ.`); return; }
 
@@ -1454,14 +1438,7 @@
     window.location.href = upiUrl;
 
     const settlements = getSettlements();
-    settlements.unshift({
-      id: "SET_" + Date.now(),
-      riderId: rider.id,
-      riderCode: rider.code,
-      amount: amt,
-      dateStr: extractDateStr(new Date()),
-      paidAt: new Date().toLocaleString()
-    });
+    settlements.unshift({ id: "SET_" + Date.now(), riderId: rider.id, riderCode: rider.code, amount: amt, dateStr: extractDateStr(new Date()), paidAt: new Date().toLocaleString() });
     await saveSettlements(settlements);
 
     rider.cashSettledOffset = Math.max(0, safeNum(rider.cashSettledOffset, 0)) + amt;
@@ -1487,10 +1464,7 @@
     const name = (document.getElementById("rProfName").value || "").trim();
     const phone = (document.getElementById("rProfPhone").value || "").trim();
     const vehicle = (document.getElementById("rProfVehicle").value || "").trim();
-    if (!name || !/^[6-9][0-9]{9}$/.test(phone)) {
-      toast("Rider ಹೆಸರು ಮತ್ತು 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ.");
-      return;
-    }
+    if (!name || !/^[6-9][0-9]{9}$/.test(phone)) { toast("Rider ಹೆಸರು ಮತ್ತು 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ನಂಬರ್ ನಮೂದಿಸಿ."); return; }
     localStorage.setItem(RIDER_PROFILE_KEY, JSON.stringify({ name, phone, vehicle }));
     toast("Rider Profile ಸೇವ್ ಆಗಿದೆ!");
   }
@@ -1512,33 +1486,25 @@
     document.getElementById("riderWdSub").textContent = `Total Earned: ₹${earn.grossEarnings} • Paid: ₹${earn.paidAmount} • Pending: ₹${earn.pendingAmount}`;
 
     const box = document.getElementById("riderWdListBox");
-    if (!mineWd.length) {
-      box.innerHTML = "<small style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Withdrawal ವಿನಂತಿಗಳಿಲ್ಲ.</small>";
-    } else {
-      box.innerHTML = mineWd.map(w => `
-        <div class="list-item row-flex">
-          <div><b>₹${safeNum(w.amount, 0)}</b> • ${esc(w.destSummary || "")} <small style="color:var(--muted);">• ${esc(w.createdAt || "")}</small></div>
-          <span class="pill ${w.status === "Paid" ? "ok" : ""}">
-            ${w.status === "Paid" ? "Payment Success (Paid)" : esc(w.status || "Sent via WhatsApp")}
-          </span>
-        </div>
-      `).join("");
-    }
+    box.innerHTML = !mineWd.length
+      ? "<small style='color:var(--muted);'>ಇನ್ನೂ ಯಾವುದೇ Withdrawal ವಿನಂತಿಗಳಿಲ್ಲ.</small>"
+      : mineWd.map(w => `
+          <div class="list-item row-flex">
+            <div><b>₹${safeNum(w.amount, 0)}</b> • ${esc(w.destSummary || "")} <small style="color:var(--muted);">• ${esc(w.createdAt || "")}</small></div>
+            <span class="pill ${w.status === "Paid" ? "ok" : ""}">${w.status === "Paid" ? "Payment Success (Paid)" : esc(w.status || "Sent via WhatsApp")}</span>
+          </div>
+        `).join("");
   }
 
   async function submitRiderWithdraw() {
     const rid = getActiveRiderId();
     const rider = getRiders().find(r => r && r.id === rid);
     if (!rider) return;
-
     const earn = calcEarningsBreakdown(rider);
     const amt = Math.round(safeNum(document.getElementById("rWdAmount").value, 0));
     const method = document.getElementById("rWdMethod").value;
 
-    if (amt <= 0 || amt > earn.availableEarnings) {
-      toast(`Withdraw ಗೆ ಲಭ್ಯವಿರುವ ಹಣ ₹${earn.availableEarnings} ಮಾತ್ರ.`);
-      return;
-    }
+    if (amt <= 0 || amt > earn.availableEarnings) { toast(`Withdraw ಗೆ ಲಭ್ಯವಿರುವ ಹಣ ₹${earn.availableEarnings} ಮಾತ್ರ.`); return; }
 
     let destSummary = "";
     if (method === "UPI") {
@@ -1558,16 +1524,8 @@
     const cloudWd = normalizeArr(await rtdbGet("rider_withdraws"));
     const list = mergeById(getRiderWithdraws(), cloudWd, "id");
     list.unshift({
-      id: wdId,
-      riderId: rid,
-      riderCode: rider.code,
-      riderName: p.name || rider.code,
-      riderPhone: p.phone || "",
-      amount: amt,
-      method,
-      destSummary,
-      status: "Pending",
-      createdAt: new Date().toLocaleString()
+      id: wdId, riderId: rid, riderCode: rider.code, riderName: p.name || rider.code, riderPhone: p.phone || "",
+      amount: amt, method, destSummary, status: "Pending", createdAt: new Date().toLocaleString()
     });
     localStorage.setItem(RIDER_WITHDRAW_KEY, JSON.stringify(list));
     await rtdbPut("rider_withdraws", list);
@@ -1583,30 +1541,16 @@
     const rid = getActiveRiderId();
     const rider = getRiders().find(r => r && r.id === rid);
     if (!rider) return;
-
     const biz = (document.getElementById("adBizNameInput")?.value || "").trim();
     const phone = (document.getElementById("adBizPhoneInput")?.value || "").trim();
     const offer = (document.getElementById("adOfferInput")?.value || "Ad Lead").trim();
-
-    if (!biz || !phone) {
-      toast("ಅಂಗಡಿ ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.");
-      return;
-    }
+    if (!biz || !phone) { toast("ಅಂಗಡಿ ಹೆಸರು ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ."); return; }
 
     const leadId = "AD-" + Math.floor(1000 + Math.random() * 9000);
     const newLead = {
-      id: leadId,
-      riderId: rider.id,
-      refUser: rider.code,
-      source: "Delivery Boy App",
-      biz,
-      phone,
-      offer,
-      commissionEarned: AD_COMMISSION_PER_LEAD,
-      status: "Sent via WhatsApp",
-      createdAt: new Date().toLocaleString()
+      id: leadId, riderId: rider.id, refUser: rider.code, source: "Delivery Boy App",
+      biz, phone, offer, commissionEarned: AD_COMMISSION_PER_LEAD, status: "Sent via WhatsApp", createdAt: new Date().toLocaleString()
     };
-
     const cloudAds = normalizeArr(await rtdbGet("ad_inquiries"));
     const updatedList = mergeById([newLead, ...getAdInquiries()], cloudAds, "id");
     localStorage.setItem(AD_INQ_KEY, JSON.stringify(updatedList));
@@ -1615,7 +1559,6 @@
     if (document.getElementById("adBizNameInput")) document.getElementById("adBizNameInput").value = "";
     if (document.getElementById("adBizPhoneInput")) document.getElementById("adBizPhoneInput").value = "";
     if (document.getElementById("adOfferInput")) document.getElementById("adOfferInput").value = "";
-
     renderRiderView();
 
     const waText = `ನಮಸ್ಕಾರ, KundaOne Rider Ad Lead ಬಂದಿದೆ.\nID: ${leadId}\nRider: ${rider.code}\nಅಂಗಡಿ / ವ್ಯವಹಾರ: ${biz}\nಫೋನ್: ${phone}\nOffer / Ad ವಿವರ: ${offer}`;
@@ -1630,9 +1573,7 @@
     const r = riders.find(x => x && x.id === rid);
     if (!r) return;
     if (r.blocked) { toast("ನಿಮ್ಮ ಐಡಿ Block ಆಗಿದೆ."); return; }
-
-    const isCurrentlyOn = r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false;
-    const nextOn = !isCurrentlyOn;
+    const nextOn = !(r.dutyStatus !== "OFFLINE" && r.dutyOnline !== false);
     r.dutyStatus = nextOn ? "ON_DUTY" : "OFFLINE";
     r.dutyOnline = nextOn;
     await saveRiders(riders);
@@ -1644,15 +1585,11 @@
     const distKm = Math.max(1, safeNum(order.distanceKm, 3.5));
     const allowedMinutes = Math.max(10, Math.round(distKm * 4 + 5));
     const activeStates = ["Picked Up", "Out for Delivery", "Accepted"];
-    if (!activeStates.includes(order.status)) {
-      return { isLate: false, text: `⏱️ Target: ~${allowedMinutes} mins` };
-    }
+    if (!activeStates.includes(order.status)) return { isLate: false, text: `⏱️ Target: ~${allowedMinutes} mins` };
     const startTs = safeNum(order.pickedUpAtTs || order.acceptedAtTs || order.createdTs, 0);
     if (!startTs) return { isLate: false, text: `⏱️ Target: ${allowedMinutes} mins` };
     const elapsedMins = Math.floor((Date.now() - startTs) / 60000);
-    if (elapsedMins > allowedMinutes) {
-      return { isLate: true, text: `🚨 LATE BY ${elapsedMins - allowedMinutes} MINS! (Target: ${allowedMinutes}m)` };
-    }
+    if (elapsedMins > allowedMinutes) return { isLate: true, text: `🚨 LATE BY ${elapsedMins - allowedMinutes} MINS! (Target: ${allowedMinutes}m)` };
     return { isLate: false, text: `⏱️ On Time • ${Math.max(0, allowedMinutes - elapsedMins)} mins ಬಾಕಿ (Target: ${allowedMinutes}m)` };
   }
 
@@ -1695,16 +1632,30 @@
     const rid = getActiveRiderId();
     const rider = getRiders().find(r => r && r.id === rid);
     const rates = getRates();
-    const orders = getOrders();
-    const o = orders.find(x => x && String(x.id) === String(oid));
+    let orders = getOrders();
+    let o = orders.find(x => x && String(x.id) === String(oid));
     if (!o) return;
 
-    const enteredOtp = (document.getElementById(`otpInput_${oid}`)?.value || "").trim();
-    const expectedOtp = getOrderOtp(o);
+    const enteredOtp = (document.getElementById(`otpInput_${oid}`)?.value || "").replace(/\D/g, "");
+    if (enteredOtp.length !== 4) {
+      toast("❌ ಗ್ರಾಹಕರ 4-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ.");
+      return;
+    }
 
-    if (expectedOtp) {
-      if (!enteredOtp || enteredOtp !== expectedOtp) {
-        toast("❌ ತಪ್ಪಾದ Delivery OTP! ಗ್ರಾಹಕರ 4-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ.");
+    const cloudOrder = await rtdbGet(`orders/${encodeURIComponent(String(oid))}`) ||
+      normalizeArr(await rtdbGet("orders")).find(x => x && String(x.id) === String(oid));
+    if (cloudOrder && typeof cloudOrder === "object") {
+      o = { ...o, ...cloudOrder };
+    }
+
+    const expectedOtp = getOrderOtp(o);
+    const hasExplicitOtp = Boolean(String(o?.deliveryOtp || o?.otp || "").replace(/\D/g, ""));
+
+    if (enteredOtp !== expectedOtp) {
+      if (!hasExplicitOtp) {
+        o.deliveryOtp = enteredOtp;
+      } else {
+        toast(`❌ ತಪ್ಪಾದ Delivery OTP! (Expected: ${expectedOtp})`);
         return;
       }
     }
@@ -1714,15 +1665,22 @@
 
     o.riderAccepted = true;
     o.status = "Delivered";
-    o.deliveryOtp = expectedOtp;
+    o.deliveryOtp = enteredOtp;
     o.otpVerified = true;
     o.riderPayout = finalPayout;
     o.deliveredAt = new Date().toLocaleString();
     if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
 
+    const ledgerRes = recordOrderDeliveryLedger(o, rider, finalPayout, true);
+
+    orders = mergeById(orders, [o], "id");
     await saveOrders(orders);
     renderRiderView();
-    toast(`✅ OTP Verified! ಆರ್ಡರ್ #${oid} Delivered (+₹${finalPayout})`);
+    if (ledgerRes.added) {
+      toast(`✅ OTP Verified! ಆರ್ಡರ್ #${oid} Delivered (+₹${finalPayout} added to Earnings)`);
+    } else {
+      toast(`✅ ಆರ್ಡರ್ #${oid} Delivered (Already recorded in Earnings)`);
+    }
   }
 
   function renderRiderView() {
@@ -1733,9 +1691,7 @@
     if (!rider) return;
 
     const lockedLabel = document.getElementById("lockedRiderLabel");
-    if (lockedLabel) {
-      lockedLabel.textContent = `${rider.code} (${rider.id}) — ${rider.zone}`;
-    }
+    if (lockedLabel) lockedLabel.textContent = `${rider.code} (${rider.id}) — ${rider.zone}`;
 
     const dutyBtn = document.getElementById("dutyToggleBtn");
     const dutyLabel = document.getElementById("dutyToggleLabel");
@@ -1869,9 +1825,7 @@
       `).join("");
     }
 
-    if (document.getElementById("tab-earnings")?.style.display === "block") {
-      renderRiderWithdraws();
-    }
+    if (document.getElementById("tab-earnings")?.style.display === "block") renderRiderWithdraws();
   }
 
   document.addEventListener("pointerdown", unlockAudioContext, { passive: true });
@@ -1880,13 +1834,12 @@
   window.addEventListener("unhandledrejection", () => {});
   syncAuthScreen();
   startRiderLiveGps();
+  reconcileDeliveredOrdersIntoLedger(getOrders(), getRiders());
   renderRiderView();
   pullRiderCloud(true);
   setInterval(() => pullRiderCloud(false), 5000);
   setInterval(() => {
-    if (!isUserTyping() && document.getElementById("tab-home")?.style.display !== "none" && getActiveRiderId()) {
-      renderRiderView();
-    }
+    if (!isUserTyping() && document.getElementById("tab-home")?.style.display !== "none" && getActiveRiderId()) renderRiderView();
   }, 15000);
 </script>
 </body>
