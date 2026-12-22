@@ -70,7 +70,6 @@
       touch-action: manipulation;
     }
 
-    /* CLEAN NATIVE-STYLE HEADER (3 Core Actions) */
     header {
       background:
         linear-gradient(180deg, rgba(212,175,55,0.14) 0%, transparent 45%),
@@ -198,7 +197,6 @@
       50% { transform: scale(1.35); opacity: 0.7; }
     }
 
-    /* QUICK ACTION BAR */
     .quick-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -635,6 +633,8 @@
   const HIDDEN_ADMIN_UPI = "9108151310@axl";
   const AD_COMMISSION_PER_LEAD = 0;
   const SAME_ROUTE_RADIUS_KM = 3;
+  const TERMINAL_ORDER_STATUSES = ["Delivered", "Cancelled", "Rejected by Shop"];
+  const RECENT_DELIVERED_KEY = "kundaone_recent_delivered_v1";
 
   const ORDERS_KEY = "kundaone_pro_orders_v1";
   const RIDERS_KEY = "kundaone_master_riders_v1";
@@ -789,6 +789,58 @@
     if (idDigits.length >= 4) return idDigits.slice(-4);
     const seed = Array.from(String(order?.id || "1000")).reduce((s, ch) => s + ch.charCodeAt(0), 0);
     return String(1000 + (seed % 9000));
+  }
+
+  function getRecentDeliveredMap() {
+    try {
+      const m = JSON.parse(localStorage.getItem(RECENT_DELIVERED_KEY) || "{}") || {};
+      const now = Date.now();
+      const cleaned = {};
+      Object.entries(m).forEach(([k, ts]) => {
+        if (now - Number(ts || 0) < 15 * 60 * 1000) cleaned[k] = Number(ts);
+      });
+      return cleaned;
+    } catch (e) { return {}; }
+  }
+
+  function markRecentlyDelivered(oid) {
+    const m = getRecentDeliveredMap();
+    m[String(oid)] = Date.now();
+    localStorage.setItem(RECENT_DELIVERED_KEY, JSON.stringify(m));
+  }
+
+  function mergeOrdersSafe(localArr, cloudArr) {
+    const recent = getRecentDeliveredMap();
+    const map = new Map();
+
+    const putOrder = (item) => {
+      if (!item || typeof item !== "object") return;
+      const key = String(item.id || JSON.stringify(item));
+      const prev = map.get(key);
+      if (!prev) {
+        map.set(key, { ...item });
+        return;
+      }
+      const prevTerm = TERMINAL_ORDER_STATUSES.includes(prev.status);
+      const nextTerm = TERMINAL_ORDER_STATUSES.includes(item.status);
+      if (prevTerm && !nextTerm) {
+        map.set(key, { ...item, ...prev });
+      } else {
+        map.set(key, { ...prev, ...item });
+      }
+    };
+
+    (cloudArr || []).forEach(putOrder);
+    (localArr || []).forEach(putOrder);
+
+    Object.keys(recent).forEach(oid => {
+      const existing = map.get(String(oid));
+      if (existing && !TERMINAL_ORDER_STATUSES.includes(existing.status)) {
+        map.set(String(oid), { ...existing, status: "Delivered", otpVerified: true });
+      }
+    });
+
+    return Array.from(map.values());
   }
 
   function isUserTyping() {
@@ -1234,8 +1286,9 @@
     const ledgerCloud = normalizeArr(cloudLedger);
 
     if (orders.length) {
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-      checkAndTriggerReadyPickupAlert(orders);
+      const mergedOrders = mergeOrdersSafe(getOrders(), orders);
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(mergedOrders));
+      checkAndTriggerReadyPickupAlert(mergedOrders);
     }
     if (riders.length) {
       const localRiders = getRiders();
@@ -1259,7 +1312,7 @@
 
     await syncRiderWithdrawsFromAdmin();
 
-    const snap = JSON.stringify({ orders, riders, rates, wd: getRiderWithdraws(), setts: getSettlements(), ledger: getEarningsLedger() });
+    const snap = JSON.stringify({ orders: getOrders(), riders, rates, wd: getRiderWithdraws(), setts: getSettlements(), ledger: getEarningsLedger() });
     if (forceRender || snap !== lastRiderHash) {
       lastRiderHash = snap;
       syncAuthScreen();
@@ -1286,7 +1339,7 @@
 
   async function saveOrders(a) {
     const cloudO = normalizeArr(await rtdbGet("orders"));
-    const merged = cloudO.length ? mergeById(a, cloudO, "id") : a;
+    const merged = mergeOrdersSafe(a, cloudO);
     localStorage.setItem(ORDERS_KEY, JSON.stringify(merged));
     await rtdbPut("orders", merged);
   }
@@ -1340,7 +1393,7 @@
     const shopKm = Math.max(0, safeNum(order?.distanceKm, 3.5));
     const fullPayout = Math.round(rates.base + shopKm * rates.perKm);
     const activePool = (Array.isArray(allAssignedOrders) ? allAssignedOrders : [])
-      .filter(x => x && !["Delivered", "Cancelled", "Rejected by Shop"].includes(x.status))
+      .filter(x => x && !TERMINAL_ORDER_STATUSES.includes(x.status))
       .sort((a, b) => getOrderTimeMs(a) - getOrderTimeMs(b));
     const firstActiveOrder = activePool[0] || null;
     if (!firstActiveOrder || String(firstActiveOrder.id) === String(order.id)) return fullPayout;
@@ -1671,11 +1724,16 @@
     o.deliveredAt = new Date().toLocaleString();
     if (latestRiderCoords) o.riderLastLocation = latestRiderCoords;
 
+    markRecentlyDelivered(oid);
     const ledgerRes = recordOrderDeliveryLedger(o, rider, finalPayout, true);
 
-    orders = mergeById(orders, [o], "id");
+    orders = mergeOrdersSafe(orders, [o]);
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    renderRiderView();
+
     await saveOrders(orders);
     renderRiderView();
+
     if (ledgerRes.added) {
       toast(`✅ OTP Verified! ಆರ್ಡರ್ #${oid} Delivered (+₹${finalPayout} added to Earnings)`);
     } else {
@@ -1722,14 +1780,15 @@
     badge.innerHTML = `<span class="pill ok">✓ VERIFIED</span> <span class="pill ${isDutyOn ? "ok" : "bad"}">${isDutyOn ? "🟢 ON DUTY" : "⚫ OFF DUTY"}</span>`;
 
     const rates = getRates();
+    const recent = getRecentDeliveredMap();
     const myOrders = getOrders().filter(Boolean).filter(o => matchesRiderAssignment(o, rider));
     const activeOrders = myOrders
-      .filter(o => !["Delivered", "Cancelled", "Rejected by Shop"].includes(o.status))
+      .filter(o => !TERMINAL_ORDER_STATUSES.includes(o.status) && !recent[String(o.id)])
       .sort((a, b) => getOrderTimeMs(a) - getOrderTimeMs(b));
 
     if (!myOrders.some(o => (o.status === "Ready for Pickup" || o.status === "Accepted") && !o.riderAccepted)) stopReadyAlert();
 
-    const doneOrders = myOrders.filter(o => o.status === "Delivered");
+    const doneOrders = myOrders.filter(o => o.status === "Delivered" || Boolean(recent[String(o.id)]));
     const cashInfo = calcCashOnHand(rider);
     const earn = calcEarningsBreakdown(rider);
 
